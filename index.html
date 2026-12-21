@@ -105,6 +105,7 @@ main{padding-block:28px 48px}#app main.wrap{padding-top:28px}
 .profile .top p{font-size:18px;margin:10px 0 0}
 .profile .body{padding:24px 28px;display:grid;gap:18px}
 .profile h3{font-size:15px;font-family:Inter,sans-serif;font-weight:600;color:var(--mute);margin-bottom:4px}
+.bgl{margin:0;padding-left:20px}.bgl li{margin:2px 0}
 .invby{margin:0;font-size:15px;color:var(--mute)}.invby b{color:var(--ink)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
 .facts div{border-top:3px solid var(--pop);padding-top:6px}
@@ -431,9 +432,9 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
 <script>
 {
 const INVESTORS=[
- {id:"i1",by:"the Stinge team",name:"Dana Whitfield",kind:"Angel",min:500,max:5000,stages:["Pre-seed","Seed"],sectors:["Fintech","Consumer"],city:"Boston",bio:"Former product lead at a payments company. Writes small first checks and helps with pricing.",looks:"Founders who've talked to 50+ customers before raising.",likes:true},
+ {id:"i1",edu:["Boston University, BS Economics, 2012"],jobs:["Product lead, payments company","Product manager, retail software startup"],by:"the Stinge team",name:"Dana Whitfield",kind:"Angel",min:500,max:5000,stages:["Pre-seed","Seed"],sectors:["Fintech","Consumer"],city:"Boston",bio:"Former product lead at a payments company. Writes small first checks and helps with pricing.",looks:"Founders who've talked to 50+ customers before raising.",likes:true},
  {id:"i2",by:"Ana Lopes (Tidepool Labs)",name:"Harbor Lane Ventures",kind:"Seed fund",min:100000,max:1000000,stages:["Seed"],sectors:["Climate","Hardware"],city:"Cambridge",bio:"Small seed fund backing climate hardware teams in New England.",looks:"A working prototype and a technical cofounder.",likes:false},
- {id:"i3",by:"Dana Whitfield",name:"Priya Raman",kind:"Angel",min:50,max:1000,stages:["Pre-seed"],sectors:["Health","Biotech","AI"],city:"Boston",bio:"Physician and part-time angel. Interested in tools that save clinicians time.",looks:"Clinical input on the team from day one.",likes:true},
+ {id:"i3",edu:["Tufts University School of Medicine, MD, 2010"],jobs:["Physician, community health center"],by:"Dana Whitfield",name:"Priya Raman",kind:"Angel",min:50,max:1000,stages:["Pre-seed"],sectors:["Health","Biotech","AI"],city:"Boston",bio:"Physician and part-time angel. Interested in tools that save clinicians time.",looks:"Clinical input on the team from day one.",likes:true},
  {id:"i4",by:"the Stinge team",name:"North End Angels",kind:"Angel syndicate",min:5000,max:50000,stages:["Pre-seed","Seed"],sectors:["Consumer","Education"],city:"Boston",bio:"A group of 30 local angels who invest together each quarter.",looks:"Boston-area teams with early revenue.",likes:false},
  {id:"i5",by:"the Stinge team",name:"Marcus Ibe",kind:"Angel",min:1000,max:25000,stages:["Seed"],sectors:["AI","Fintech"],city:"San Francisco",bio:"Two-time founder, one exit. Invests in developer tools and fintech infrastructure.",looks:"Fast-moving teams that ship weekly.",likes:true},
  {id:"i6",by:"Elle Park (Quadline)",name:"Commonwealth Micro VC",kind:"Micro VC",min:50000,max:500000,stages:["Pre-seed","Seed"],sectors:["Education","Health"],city:"Boston",bio:"Micro VC focused on edtech and digital health.",looks:"Clear evidence that users come back weekly.",likes:false},
@@ -444,11 +445,11 @@ const STARTUPS=[
  {id:"s1",by:"Lena Ostrowski",name:"Tidepool Labs",line:"Water-quality sensors for small municipal systems.",stage:"Pre-seed",raise:150000,sectors:["Climate","Hardware"],city:"Boston",team:[["Ana Lopes","CEO, environmental engineer"],["Ken Tran","CTO, embedded systems"]],traction:"3 pilot towns, prototype v2",likes:true},
  {id:"s2",by:"Dana Whitfield",name:"Ledgerly",line:"Bookkeeping on autopilot for food trucks and street vendors.",stage:"Seed",raise:1000000,sectors:["Fintech","AI"],city:"Boston",team:[["Jordan Hale","CEO, former restaurant owner"],["Mei Chen","CTO, ex-fintech engineer"]],traction:"140 paying vendors",likes:true},
  {id:"s3",by:"Priya Raman",name:"ShiftNote",line:"Handoff notes for nurses that take one minute instead of ten.",stage:"Pre-seed",raise:50000,sectors:["Health","AI"],city:"Cambridge",team:[["Sam Okafor","CEO, RN for 6 years"],["Ravi Patel","CTO"]],traction:"Pilot on 2 hospital units",likes:false},
- {id:"s4",by:"North End Angels",name:"Quadline",line:"Study groups matched by course and schedule for college students.",stage:"Pre-seed",raise:25000,sectors:["Education","Consumer"],city:"Boston",team:[["Elle Park","CEO, student founder"],["Tom Reyes","Design"],["Abe Klein","Engineering"]],traction:"1,900 sign-ups at 3 campuses",likes:true},
+ {id:"s4",edu:["Suffolk University, BS Computer Science, expected 2027"],jobs:["Teaching assistant, intro programming"],by:"North End Angels",name:"Quadline",line:"Study groups matched by course and schedule for college students.",stage:"Pre-seed",raise:25000,sectors:["Education","Consumer"],city:"Boston",team:[["Elle Park","CEO, student founder"],["Tom Reyes","Design"],["Abe Klein","Engineering"]],traction:"1,900 sign-ups at 3 campuses",likes:true},
  {id:"s5",by:"Lena Ostrowski",name:"Gridwise Home",line:"Shifts home battery use to the cheapest hours automatically.",stage:"Seed",raise:750000,sectors:["Climate","AI"],city:"Somerville",team:[["Nora Fitz","CEO"],["Leo Marsh","CTO, power systems PhD"]],traction:"$18K monthly revenue",likes:false},
  {id:"s6",by:"North End Angels",name:"Crumb",line:"Surplus bakery goods sold at closing time through a simple app.",stage:"Pre-seed",raise:40000,sectors:["Consumer"],city:"Boston",team:[["Isa Moreno","CEO"],["Dev Shah","CTO"]],traction:"22 bakeries, 4,000 orders",likes:true},
  {id:"s7",by:"Commonwealth Micro VC",name:"Claimkit",line:"Helps small clinics catch insurance claim errors before they're sent.",stage:"Seed",raise:300000,sectors:["Health","Fintech"],city:"Boston",team:[["Grace Liu","CEO, former billing manager"],["Omar Aziz","CTO"]],traction:"11 clinics paying",likes:false},
- {id:"s9",by:"Priya Raman",name:"Cellwise Bio",line:"Faster, cheaper tests for antibiotic resistance in hospital labs.",stage:"Pre-seed",raise:500000,sectors:["Biotech","Health"],city:"Cambridge",team:[["Hana Sato","CEO, microbiology PhD"],["Luis Ortega","CSO, former lab director"]],traction:"Prototype test tried in 1 partner lab",likes:true},
+ {id:"s9",edu:["MIT, PhD Microbiology, 2021"],jobs:["Research scientist, hospital lab"],by:"Priya Raman",name:"Cellwise Bio",line:"Faster, cheaper tests for antibiotic resistance in hospital labs.",stage:"Pre-seed",raise:500000,sectors:["Biotech","Health"],city:"Cambridge",team:[["Hana Sato","CEO, microbiology PhD"],["Luis Ortega","CSO, former lab director"]],traction:"Prototype test tried in 1 partner lab",likes:true},
  {id:"s8",by:"Marcus Ibe",name:"Tutorloop",line:"Turns a teacher's lesson plan into practice sets for each student.",stage:"Seed",raise:200000,sectors:["Education","AI"],city:"San Francisco",team:[["Ben Ortiz","CEO, former teacher"],["Yara Haddad","ML engineer"]],traction:"60 schools on a free pilot",likes:true}
 ];
 const SECTORS=["AI","Biotech","Climate","Consumer","Education","Fintech","Hardware","Health"];
@@ -540,6 +541,8 @@ function detail(p,role){
     body=`<div><h3>The team</h3><div class="team">${p.team.map(t=>`<div><span class="av">${esc(initials(t[0]))}</span><span><b>${esc(t[0])}</b><br><span class="small">${esc(t[1])}</span></span></div>`).join("")}</div></div><div><h3>Traction (self-reported)</h3><p style="margin:0">${esc(p.traction)}</p></div><div><h3>Sectors</h3>${p.sectors.map(s=>`<span class="chip">${esc(s)}</span>`).join("")}</div>`;
   }
   const by=p.by?`<p class="invby">Invited by <b>${esc(p.by)}</b></p>`:"";
+  const bg=(t,a)=>a&&a.length?`<div><h3>${t}</h3><ul class="bgl">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:"";
+  body+=bg("Education",p.edu)+bg("Past jobs",p.jobs);
   return by+`<div class="facts">${facts.map(f=>`<div><span class="small">${esc(f[0])}</span><b>${esc(f[1])}</b></div>`).join("")}</div>${body}`;
 }
 
@@ -650,13 +653,14 @@ const today=()=>new Date().toLocaleDateString([], {month:"short",day:"numeric",y
 const say=(id,ok,t)=>{const e=$(id);e.className=ok?"msgok":"msgbad";e.textContent=t};
 const list=v=>String(v||"").split(",").map(x=>x.trim()).filter(Boolean);
 const PF={
- founder:[["name","Startup name","text","",1],["line","One-line description","text","full"],["stage","Stage","select:Pre-seed|Seed|Series A"],["raise","Raising (up to $1M)","number"],["city","Based in","text"],["sectors","Sectors (select all that apply)","multi:AI|Biotech|Climate|Consumer|Education|Fintech|Hardware|Health","full"],["team","Team (one per line: Name, role)","textarea","full"],["traction","Traction","text","full"]],
- investor:[["name","Your name or fund","text","",1],["kind","Investor type","select:Angel|Angel syndicate|Micro VC|Seed fund"],["min","Smallest check ($50 to $1M)","number"],["max","Largest check ($50 to $1M)","number"],["stages","Stages (select all that apply)","multi:Pre-seed|Seed|Series A","full"],["sectors","Sectors (select all that apply)","multi:AI|Biotech|Climate|Consumer|Education|Fintech|Hardware|Health","full"],["city","Based in","text"],["bio","About you","textarea","full"],["looks","What you look for","textarea","full"]]
+ founder:[["name","Startup name","text","",1],["line","One-line description","text","full"],["stage","Stage","select:Pre-seed|Seed|Series A"],["raise","Raising (up to $1M)","number"],["city","Based in","text"],["sectors","Sectors (select all that apply)","multi:AI|Biotech|Climate|Consumer|Education|Fintech|Hardware|Health","full"],["team","Team (one per line: Name, role)","textarea","full"],["traction","Traction","text","full"],["edu","Education (optional, one per line: School, degree, year)","textarea","full"],["jobs","Past jobs (optional, one per line: Role, company)","textarea","full"]],
+ investor:[["name","Your name or fund","text","",1],["kind","Investor type","select:Angel|Angel syndicate|Micro VC|Seed fund"],["min","Smallest check ($50 to $1M)","number"],["max","Largest check ($50 to $1M)","number"],["stages","Stages (select all that apply)","multi:Pre-seed|Seed|Series A","full"],["sectors","Sectors (select all that apply)","multi:AI|Biotech|Climate|Consumer|Education|Fintech|Hardware|Health","full"],["city","Based in","text"],["bio","About you","textarea","full"],["looks","What you look for","textarea","full"],["edu","Education (optional, one per line: School, degree, year)","textarea","full"],["jobs","Past jobs (optional, one per line: Role, company)","textarea","full"]]
 };
 function meObj(role){
   const m=S.me[role];
-  if(role==="founder")return {by:S.invBy||"the Stinge team",name:m.name||"Your startup",line:m.line||"",stage:m.stage||"Pre-seed",raise:+m.raise||0,city:m.city||"",sectors:list(m.sectors),team:String(m.team||"").split("\n").map(l=>l.split(",")).filter(x=>x[0].trim()).map(x=>[x[0].trim(),x.slice(1).join(",").trim()]),traction:m.traction||""};
-  return {by:S.invBy||"the Stinge team",name:m.name||"Your name",kind:m.kind||"Angel",min:+m.min||0,max:+m.max||0,stages:list(m.stages),sectors:list(m.sectors),city:m.city||"",bio:m.bio||"",looks:m.looks||""};
+  const ln=v=>String(v||"").split("\n").map(x=>x.trim()).filter(Boolean);
+  if(role==="founder")return {edu:ln(m.edu),jobs:ln(m.jobs),by:S.invBy||"the Stinge team",name:m.name||"Your startup",line:m.line||"",stage:m.stage||"Pre-seed",raise:+m.raise||0,city:m.city||"",sectors:list(m.sectors),team:String(m.team||"").split("\n").map(l=>l.split(",")).filter(x=>x[0].trim()).map(x=>[x[0].trim(),x.slice(1).join(",").trim()]),traction:m.traction||""};
+  return {edu:ln(m.edu),jobs:ln(m.jobs),by:S.invBy||"the Stinge team",name:m.name||"Your name",kind:m.kind||"Angel",min:+m.min||0,max:+m.max||0,stages:list(m.stages),sectors:list(m.sectors),city:m.city||"",bio:m.bio||"",looks:m.looks||""};
 }
 
 const COLORS=["#047f86","#1d5cff","#07875a","#7a3cff","#c2410c","#be123c","#334155"];
