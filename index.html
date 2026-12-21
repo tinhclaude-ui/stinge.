@@ -105,6 +105,19 @@ main{padding-block:28px 48px}#app main.wrap{padding-top:28px}
 .profile .top p{font-size:18px;margin:10px 0 0}
 .profile .body{padding:24px 28px;display:grid;gap:18px}
 .profile h3{font-size:15px;font-family:Inter,sans-serif;font-weight:600;color:var(--mute);margin-bottom:4px}
+.person{all:unset;display:flex;gap:10px;align-items:center;cursor:pointer;border-radius:12px;padding:4px 6px;margin:-4px -6px}
+.person:hover b{color:var(--pop);text-decoration:underline}.person:focus-visible{outline:3px solid #ff9f1c}
+.weblink{color:var(--pop);font-weight:600;word-break:break-all}
+.blink{all:unset;cursor:pointer;color:var(--pop);font-weight:700;text-decoration:underline}.blink:focus-visible{outline:3px solid #ff9f1c}
+#pv{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:7}
+#pv .tbox{background:var(--bg);color:var(--ink);border-radius:20px;max-width:640px;width:100%;max-height:88vh;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+#pv .pvb{overflow:auto}
+#pv .ptop{background:linear-gradient(140deg,var(--pop) 35%,var(--pop2));color:#fff;padding:22px 24px;display:flex;gap:16px;align-items:center}
+#pv .ptop h2{font-size:32px}
+#pv .ptop .blink{color:#fff}
+#pv .pbd{padding:20px 24px;display:grid;gap:16px}
+#pv .pbd h3{font-size:15px;font-family:Inter,sans-serif;font-weight:600;color:var(--mute);margin-bottom:4px}
+#pv footer{padding:12px 24px 18px;border-top:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap}
 .bgl{margin:0;padding-left:20px}.bgl li{margin:2px 0}
 .invby{margin:0;font-size:15px;color:var(--mute)}.invby b{color:var(--ink)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
@@ -291,13 +304,22 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
       <label class="chk"><input type="checkbox" id="nCoffee">Coffee chat reminders</label>
       <p class="small" style="margin:0">Heads up: the demo doesn't send notifications. These switches just show how it would work.</p>
     </div>
+    <form class="sbox wide" id="ppForm" novalidate>
+      <h3>Your profile</h3>
+      <p class="small" style="margin:0">This is you as a person. Your startup gets its own page below, and your profile links to it.</p>
+      <div class="pgrid" id="ppFields"></div>
+      <button class="solid" type="submit" style="justify-self:start">Save profile</button>
+      <p id="ppMsg" aria-live="polite"></p>
+      <h3 style="font-size:17px;font-family:Inter,sans-serif">Sneak peek: how others see you</h3>
+      <div class="prev" id="ppPrev"></div>
+    </form>
     <form class="sbox wide" id="profForm" novalidate>
       <h3 id="pfTitle">Edit your profile</h3>
       <p class="small" style="margin:0" id="pfNote"></p>
       <div class="pgrid" id="pfFields"></div>
-      <button class="solid" type="submit" style="justify-self:start">Save profile</button>
+      <button class="solid" type="submit" style="justify-self:start" id="pfSave">Save profile</button>
       <p id="pfMsg" aria-live="polite"></p>
-      <h3 style="font-size:17px;font-family:Inter,sans-serif">Sneak peek: how others see you</h3>
+      <h3 style="font-size:17px;font-family:Inter,sans-serif" id="pfPrevT">Sneak peek: how others see you</h3>
       <div class="prev" id="pfPrev"></div>
     </form>
     <div class="sbox">
@@ -375,6 +397,10 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
 #terms .tbody p,#terms .tbody li{margin:0 0 8px}
 #terms footer{padding:12px 24px 20px;border-top:1px solid var(--line)}
 </style>
+<div id="pv" class="hide" role="dialog" aria-modal="true" aria-label="Profile">
+  <div class="tbox"><div class="pvb" id="pvB"></div>
+  <footer><button type="button" id="pvBack" class="hide">Back</button><button type="button" class="solid" id="pvClose">Close</button></footer></div>
+</div>
 <div id="info" class="hide" role="dialog" aria-modal="true" aria-labelledby="iT">
   <div class="tbox">
     <header><h2 id="iT" style="font-size:30px"></h2></header>
@@ -452,6 +478,15 @@ const STARTUPS=[
  {id:"s9",edu:["MIT, PhD Microbiology, 2021"],jobs:["Research scientist, hospital lab"],by:"Priya Raman",name:"Cellwise Bio",line:"Faster, cheaper tests for antibiotic resistance in hospital labs.",stage:"Pre-seed",raise:500000,sectors:["Biotech","Health"],city:"Cambridge",team:[["Hana Sato","CEO, microbiology PhD"],["Luis Ortega","CSO, former lab director"]],traction:"Prototype test tried in 1 partner lab",likes:true},
  {id:"s8",by:"Marcus Ibe",name:"Tutorloop",line:"Turns a teacher's lesson plan into practice sets for each student.",stage:"Seed",raise:200000,sectors:["Education","AI"],city:"San Francisco",team:[["Ben Ortiz","CEO, former teacher"],["Yara Haddad","ML engineer"]],traction:"60 schools on a free pilot",likes:true}
 ];
+const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,"");
+const PEOPLE=[];
+STARTUPS.forEach(st=>{
+  st.web=st.web||"https://"+slug(st.name)+".example";
+  st.people=st.team.map((t,k)=>{const id=st.id+"p"+k;
+    PEOPLE.push({id,name:t[0],role:t[1],startup:st.id,city:st.city,by:k===0?st.by:t===st.team[0]?st.by:st.team[0][0],edu:k===0?(st.edu||[]):[],jobs:k===0?(st.jobs||[]):[]});
+    return id});
+  delete st.edu;delete st.jobs;
+});
 const SECTORS=["AI","Biotech","Climate","Consumer","Education","Fintech","Hardware","Health"];
 const KINDS=["Angel","Angel syndicate","Micro VC","Seed fund"];
 const STAGES=["Pre-seed","Seed","Series A"];
@@ -465,7 +500,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const money=n=>{const t=(v,u)=>"$"+(+v.toFixed(1))+u;return n>=1e6?t(n/1e6,"M"):n>=1e3?t(n/1e3,"K"):"$"+Math.round(n)};
 const initials=n=>n.split(" ").map(w=>w[0]).slice(0,2).join("");
 const weekKey=()=>{const d=new Date();const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
-const fresh=()=>({joined:false,role:"founder",acc:false,tab:"discover",used:{founder:0,investor:0},week:weekKey(),seen:{founder:[],investor:[]},last:null,matches:[],open:null,f:{kind:[],sector:[],num:"All"},codes:null,acct:{user:"",email:"",phone:"",pwAt:""},dark:false,notif:{match:true,msg:true,coffee:true},me:{founder:{},investor:{}},tosAt:"",invBy:"the Stinge team",pic:{data:"",color:"#047f86"}});
+const fresh=()=>({joined:false,role:"founder",acc:false,tab:"discover",used:{founder:0,investor:0},week:weekKey(),seen:{founder:[],investor:[]},last:null,matches:[],open:null,f:{kind:[],sector:[],num:"All"},codes:null,acct:{user:"",email:"",phone:"",pwAt:""},dark:false,notif:{match:true,msg:true,coffee:true},me:{founder:{},investor:{},person:{}},tosAt:"",invBy:"the Stinge team",pic:{data:"",color:"#047f86"}});
 let S;
 
 function save(){try{localStorage.setItem("stinge-demo",JSON.stringify(S))}catch(e){}}
@@ -475,6 +510,8 @@ function load(d){
   S=Object.assign(fresh(),s||{});
   if(!Array.isArray(S.f.kind)||!Array.isArray(S.f.sector))S.f={kind:[],sector:[],num:"All"};
   for(const k of ["acct","notif","me","pic"])S[k]=Object.assign(fresh()[k],S[k]||{});
+  for(const k of ["founder","investor","person"])S.me[k]=S.me[k]||{};
+  {const f=S.me.founder,pp=S.me.person;for(const k of ["edu","jobs"])if(f[k]&&!pp[k]){pp[k]=f[k];delete f[k]}}
   if(S.week!==weekKey()){S.week=weekKey();S.used={founder:0,investor:0}}
   if(!S.codes)S.codes=[0,1,2].map(()=>({c:"STG-"+Math.random().toString(36).slice(2,6).toUpperCase(),used:false}));
 }
@@ -537,12 +574,14 @@ function detail(p,role){
     facts=[["Check size",money(p.min)+"–"+money(p.max)],["Stages",p.stages.join(", ")],["Based in",p.city]];
     body=`<div><h3>About</h3><p style="margin:0">${esc(p.bio)}</p></div><div><h3>What they look for</h3><p style="margin:0">${esc(p.looks)}</p></div><div><h3>Sectors</h3>${p.sectors.map(s=>`<span class="chip">${esc(s)}</span>`).join("")}</div>`;
   }else{
-    facts=[["Stage",p.stage],["Raising",money(p.raise)],["Based in",p.city]];
-    body=`<div><h3>The team</h3><div class="team">${p.team.map(t=>`<div><span class="av">${esc(initials(t[0]))}</span><span><b>${esc(t[0])}</b><br><span class="small">${esc(t[1])}</span></span></div>`).join("")}</div></div><div><h3>Traction (self-reported)</h3><p style="margin:0">${esc(p.traction)}</p></div><div><h3>Sectors</h3>${p.sectors.map(s=>`<span class="chip">${esc(s)}</span>`).join("")}</div>`;
+    facts=[["Stage",p.stage],["Raising",p.raise?money(p.raise):"Not set"],["Based in",p.city||"Not set"]];
+    const tm=p.people?p.people.map(id=>{const q=PEOPLE.find(x=>x.id===id);return [q.id,q.name,q.role]}):(p.team||[]).map(t=>[t[2]||"",t[0],t[1]]);
+    const web=/^https?:\/\//.test(p.web||"")?`<div><h3>Website</h3><a class="weblink" href="${esc(p.web)}" target="_blank" rel="noopener">${esc(p.web.replace(/^https?:\/\//,""))}</a>${/\.example\/?$/.test(p.web)?' <span class="small">(sample link, goes nowhere)</span>':""}</div>`:"";
+    body=`<div><h3>The team</h3><div class="team">${tm.map(([id,n,r])=>id?`<button type="button" class="person" data-person="${esc(id)}"><span class="av">${esc(initials(n))}</span><span><b>${esc(n)}</b><br><span class="small">${esc(r)}</span></span></button>`:`<div><span class="av">${esc(initials(n))}</span><span><b>${esc(n)}</b><br><span class="small">${esc(r)}</span></span></div>`).join("")}</div>${p.people?'<p class="small" style="margin:6px 0 0">Tap a team member to see their profile.</p>':""}</div><div><h3>Traction (self-reported)</h3><p style="margin:0">${esc(p.traction||"Not added yet")}</p></div><div><h3>Sectors</h3>${p.sectors.map(s=>`<span class="chip">${esc(s)}</span>`).join("")}</div>${web}`;
   }
   const by=p.by?`<p class="invby">Invited by <b>${esc(p.by)}</b></p>`:"";
   const bg=(t,a)=>a&&a.length?`<div><h3>${t}</h3><ul class="bgl">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:"";
-  body+=bg("Education",p.edu)+bg("Past jobs",p.jobs);
+  if(role==="founder")body+=bg("Education",p.edu)+bg("Past jobs",p.jobs);
   return by+`<div class="facts">${facts.map(f=>`<div><span class="small">${esc(f[0])}</span><b>${esc(f[1])}</b></div>`).join("")}</div>${body}`;
 }
 
@@ -653,18 +692,22 @@ const today=()=>new Date().toLocaleDateString([], {month:"short",day:"numeric",y
 const say=(id,ok,t)=>{const e=$(id);e.className=ok?"msgok":"msgbad";e.textContent=t};
 const list=v=>String(v||"").split(",").map(x=>x.trim()).filter(Boolean);
 const PF={
- founder:[["name","Startup name","text","",1],["line","One-line description","text","full"],["stage","Stage","select:Pre-seed|Seed|Series A"],["raise","Raising (up to $1M)","number"],["city","Based in","text"],["sectors","Sectors (select all that apply)","multi:AI|Biotech|Climate|Consumer|Education|Fintech|Hardware|Health","full"],["team","Team (one per line: Name, role)","textarea","full"],["traction","Traction","text","full"],["edu","Education (optional, one per line: School, degree, year)","textarea","full"],["jobs","Past jobs (optional, one per line: Role, company)","textarea","full"]],
+ founder:[["name","Startup name","text","",1],["line","One-line description","text","full"],["stage","Stage","select:Pre-seed|Seed|Series A"],["raise","Raising (up to $1M)","number"],["city","Based in","text"],["sectors","Sectors (select all that apply)","multi:AI|Biotech|Climate|Consumer|Education|Fintech|Hardware|Health","full"],["team","Other team members (one per line: Name, role)","textarea","full"],["traction","Traction","text","full"],["web","Website (optional)","url","full"]],
  investor:[["name","Your name or fund","text","",1],["kind","Investor type","select:Angel|Angel syndicate|Micro VC|Seed fund"],["min","Smallest check ($50 to $1M)","number"],["max","Largest check ($50 to $1M)","number"],["stages","Stages (select all that apply)","multi:Pre-seed|Seed|Series A","full"],["sectors","Sectors (select all that apply)","multi:AI|Biotech|Climate|Consumer|Education|Fintech|Hardware|Health","full"],["city","Based in","text"],["bio","About you","textarea","full"],["looks","What you look for","textarea","full"],["edu","Education (optional, one per line: School, degree, year)","textarea","full"],["jobs","Past jobs (optional, one per line: Role, company)","textarea","full"]]
 };
+const PP=[["name","Your name","text","",1],["title","Your title (like CEO or CTO)","text"],["city","Based in","text"],["bio","About you","textarea","full"],["edu","Education (optional, one per line: School, degree, year)","textarea","full"],["jobs","Past jobs (optional, one per line: Role, company)","textarea","full"]];
+const lnz=v=>String(v||"").split("\n").map(x=>x.trim()).filter(Boolean);
+const normWeb=v=>{v=String(v||"").trim();if(!v)return "";if(!/^https?:\/\//i.test(v))v="https://"+v;return v};
+function mePerson(){const m=S.me.person;return {id:"me",name:m.name||S.acct.user||"You",role:m.title||"Founder",city:m.city||S.me.founder.city||"",bio:m.bio||"",edu:lnz(m.edu),jobs:lnz(m.jobs),by:S.invBy||"the Stinge team",startup:"mine"}}
 function meObj(role){
   const m=S.me[role];
   const ln=v=>String(v||"").split("\n").map(x=>x.trim()).filter(Boolean);
-  if(role==="founder")return {edu:ln(m.edu),jobs:ln(m.jobs),by:S.invBy||"the Stinge team",name:m.name||"Your startup",line:m.line||"",stage:m.stage||"Pre-seed",raise:+m.raise||0,city:m.city||"",sectors:list(m.sectors),team:String(m.team||"").split("\n").map(l=>l.split(",")).filter(x=>x[0].trim()).map(x=>[x[0].trim(),x.slice(1).join(",").trim()]),traction:m.traction||""};
+  if(role==="founder"){const me=mePerson();return {id:"mine",web:normWeb(m.web),by:S.invBy||"the Stinge team",name:m.name||"Your startup",line:m.line||"",stage:m.stage||"Pre-seed",raise:+m.raise||0,city:m.city||"",sectors:list(m.sectors),team:[[me.name+" (you)",me.role,"me"]].concat(String(m.team||"").split("\n").map(l=>l.split(",")).filter(x=>x[0].trim()).map(x=>[x[0].trim(),x.slice(1).join(",").trim()])),traction:m.traction||""}}
   return {edu:ln(m.edu),jobs:ln(m.jobs),by:S.invBy||"the Stinge team",name:m.name||"Your name",kind:m.kind||"Angel",min:+m.min||0,max:+m.max||0,stages:list(m.stages),sectors:list(m.sectors),city:m.city||"",bio:m.bio||"",looks:m.looks||""};
 }
 
 const COLORS=["#047f86","#1d5cff","#07875a","#7a3cff","#c2410c","#be123c","#334155"];
-function myName(){const n=String(S.me[S.role].name||"").trim();return n||S.acct.user||(S.role==="founder"?"Your startup":"Your name")}
+function myName(){const n=String((S.role==="founder"?S.me.person:S.me.investor).name||"").trim();return n||S.acct.user||"You"}
 function picHTML(size,name){
   const st=S.pic.data?`background-image:url('${S.pic.data}')`:`background-color:${S.pic.color}`;
   return `<span class="pic ${size}" style="${st}" aria-hidden="true">${S.pic.data?"":esc(initials(name||myName()).toUpperCase())}</span>`;
@@ -689,8 +732,27 @@ function loadPic(file){
   img.src=url;
 }
 
+function startupById(id){return id==="mine"?meObj("founder"):STARTUPS.find(x=>x.id===id)}
+function personById(id){return id==="me"?mePerson():PEOPLE.find(x=>x.id===id)}
+function personHTML(q){
+  const st=startupById(q.startup);
+  const bg=(t,a)=>a&&a.length?`<div><h3>${t}</h3><ul class="bgl">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:"";
+  return `<div class="ptop">${q.id==="me"?picHTML("md",q.name):`<span class="pic md" style="background-color:var(--pop)" aria-hidden="true">${esc(initials(q.name))}</span>`}<div><span class="small" style="color:#fff">${esc(q.role)}</span><h2>${esc(q.name)}</h2>${st?`<p style="margin:4px 0 0">Building <button type="button" class="blink" data-startup="${esc(st.id)}">${esc(st.name)}</button></p>`:""}</div></div>
+  <div class="pbd">${q.by?`<p class="invby">Invited by <b>${esc(q.by)}</b></p>`:""}${q.city?`<div><h3>Based in</h3><p style="margin:0">${esc(q.city)}</p></div>`:""}${q.bio?`<div><h3>About</h3><p style="margin:0">${esc(q.bio)}</p></div>`:""}${bg("Education",q.edu)}${bg("Past jobs",q.jobs)}${!q.bio&&!(q.edu||[]).length&&!(q.jobs||[]).length?'<p class="small" style="margin:0">No background added yet.</p>':""}</div>`;
+}
+function startupHTML(st){
+  return `<div class="ptop"><div><span class="small" style="color:#fff">Startup</span><h2>${esc(st.name)}</h2>${st.line?`<p style="margin:4px 0 0">${esc(st.line)}</p>`:""}</div></div><div class="pbd">${detail(st,"investor")}</div>`;
+}
+let pvStack=[];
+function pvShow(){const t=pvStack[pvStack.length-1];if(!t)return closePV();
+  const html=t[0]==="p"?(personById(t[1])?personHTML(personById(t[1])):""):(startupById(t[1])?startupHTML(startupById(t[1])):"");
+  $("pvB").innerHTML=html;$("pvB").scrollTop=0;$("pvBack").classList.toggle("hide",pvStack.length<2);$("pv").classList.remove("hide");$("pvClose").focus()}
+function openPV(kind,id){pvStack.push([kind,id]);pvShow()}
+function closePV(){pvStack=[];$("pv").classList.add("hide")}
 function renderPrev(){
   const r=S.role,p=meObj(r),other=r==="founder"?"investor":"founder";
+  if(r==="founder"){$("ppPrev").innerHTML=personHTML(mePerson()).replace('class="ptop"','class="top row" style="gap:16px;align-items:center"').replace('class="pbd"','class="bd"');
+    $("pfPrev").innerHTML=`<div class="top"><span class="small" style="color:#fff">Startup</span><h2>${esc(p.name)}</h2>${p.line?`<p style="margin:6px 0 0">${esc(p.line)}</p>`:""}</div><div class="bd">${detail(p,"investor")}</div>`;return}
   $("pfPrev").innerHTML=`<div class="top row" style="gap:16px;align-items:center">${picHTML("md",p.name)}<div><span class="small" style="color:#fff">${esc(r==="founder"?"Startup":p.kind)}</span><h2>${esc(p.name)}</h2>${r==="founder"&&p.line?`<p style="margin:6px 0 0">${esc(p.line)}</p>`:""}</div></div><div class="bd">${detail(p,other)}</div>`;
 }
 function renderSettings(){
@@ -703,19 +765,27 @@ function renderSettings(){
   const r=S.role,m=S.me[r];
   $("pfTitle").textContent=r==="founder"?"Edit your startup profile":"Edit your investor profile";
   $("pfNote").textContent="Switch views at the top if you're "+(r==="founder"?"an investor":"a founder")+".";
-  $("pfFields").innerHTML=PF[r].map(([k,l,t,w,req])=>{
-    const id="pf_"+k,v=esc(m[k]??"");
+  buildFields("pfFields","pf_",PF[r],m,()=>S.me[S.role]);
+  $("ppForm").classList.toggle("hide",r!=="founder");
+  if(r==="founder")buildFields("ppFields","pp_",PP,S.me.person,()=>S.me.person);
+  $("pfTitle").textContent=r==="founder"?"Your startup":"Your investor profile";
+  $("pfSave").textContent=r==="founder"?"Save startup":"Save profile";
+  $("pfPrevT").textContent=r==="founder"?"Sneak peek: your startup's page":"Sneak peek: how others see you";
+  renderPrev();
+  ["aMsg","pwMsg","pfMsg","ppMsg"].forEach(i=>$(i).textContent="");
+}
+function buildFields(box,pre,fields,m,obj){
+  $(box).innerHTML=fields.map(([k,l,t,w,req])=>{
+    const id=pre+k,v=esc(m[k]??"");
     let f;
     if(t.startsWith("multi:")){const cur=list(m[k]);f=`<div class="chips" id="${id}" role="group">${t.slice(6).split("|").map(o=>`<button type="button" data-v="${esc(o)}" aria-pressed="${cur.includes(o)}">${esc(o)}</button>`).join("")}</div>`;}
     else if(t.startsWith("select:"))f=`<select id="${id}">${t.slice(7).split("|").map(o=>`<option${o===m[k]?" selected":""}>${esc(o)}</option>`).join("")}</select>`;
     else if(t==="textarea")f=`<textarea id="${id}" rows="3">${v}</textarea>`;
-    else f=`<input id="${id}" type="${t}" value="${v}"${t==="number"?' min="50" max="1000000" step="50" inputmode="numeric"':""}>`;
+    else f=`<input id="${id}" type="${t==="url"?"url":t}" value="${v}"${t==="number"?' min="50" max="1000000" step="50" inputmode="numeric"':""}${t==="url"?' placeholder="yourstartup.com" inputmode="url"':""}>`;
     return `<div class="${w==="full"?"full":""}" style="display:grid;gap:6px">${t.startsWith("multi:")?`<span>${esc(l)}</span>`:`<label for="${id}">${esc(l)}${req?" (required)":""}</label>`}${f}</div>`;
   }).join("");
-  $("pfFields").querySelectorAll("input,select,textarea").forEach(e=>e.oninput=()=>{S.me[S.role][e.id.slice(3)]=e.value;renderPrev();renderPic()});
-  $("pfFields").querySelectorAll(".chips").forEach(g=>g.querySelectorAll("button").forEach(b=>b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);S.me[S.role][g.id.slice(3)]=[...g.querySelectorAll('[aria-pressed=true]')].map(x=>x.dataset.v).join(", ");renderPrev()}));
-  renderPrev();
-  ["aMsg","pwMsg","pfMsg"].forEach(i=>$(i).textContent="");
+  $(box).querySelectorAll("input,select,textarea").forEach(e=>e.oninput=()=>{obj()[e.id.slice(3)]=e.value;renderPrev();renderPic()});
+  $(box).querySelectorAll(".chips").forEach(g=>g.querySelectorAll("button").forEach(b=>b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);obj()[g.id.slice(3)]=[...g.querySelectorAll('[aria-pressed=true]')].map(x=>x.dataset.v).join(", ");renderPrev()}));
 }
 function applyDark(){document.documentElement.classList.toggle("dark",!!S.dark)}
 
@@ -754,7 +824,16 @@ function bindSettings(){
     if(S.role==="investor"&&(bad(m.min)||bad(m.max)))return say("pfMsg",0,"Check sizes must be between $50 and $1M.");
     if(S.role==="founder"&&m.raise!==undefined&&m.raise!==""&&(+m.raise<50||+m.raise>1e6))return say("pfMsg",0,"The raise must be between $50 and $1M.");
     if(S.role==="investor"&&+m.min&&+m.max&&+m.min>+m.max)return say("pfMsg",0,"Your smallest check can't be bigger than your largest.");
-    save();say("pfMsg",1,"Profile saved! Just remember: everything on it has to be true.")};
+    if(S.role==="founder"&&m.web){const w=normWeb(m.web);if(!/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(w))return say("pfMsg",0,"That website doesn't look right. Try something like yourstartup.com.");m.web=w;$("pf_web").value=w}
+    save();say("pfMsg",1,S.role==="founder"?"Startup saved! Just remember: everything on it has to be true.":"Profile saved! Just remember: everything on it has to be true.")};
+  $("ppForm").onsubmit=e=>{e.preventDefault();
+    if(!String(S.me.person.name||"").trim())return say("ppMsg",0,"Add your name before saving.");
+    save();say("ppMsg",1,"Profile saved! Just remember: everything on it has to be true.")};
+  $("pvClose").onclick=closePV;
+  $("pvBack").onclick=()=>{pvStack.pop();pvShow()};
+  $("pv").onclick=e=>{if(e.target.id==="pv")closePV()};
+  addEventListener("keydown",e=>{if(e.key==="Escape")closePV()});
+  document.addEventListener("click",e=>{const a=e.target.closest("[data-person]");if(a){openPV("p",a.dataset.person);return}const b=e.target.closest("[data-startup]");if(b)openPV("s",b.dataset.startup)});
   $("signOut").onclick=()=>{S.joined=false;save();$("app").classList.add("hide");$("gate").classList.remove("hide");$("code").value=""};
   document.addEventListener("click",e=>{if(e.target.closest("[data-terms]"))openTerms();const i=e.target.closest("[data-info]");if(i)openInfo(i.dataset.info);const g=e.target.closest("[data-go]");if(g){setTab(g.dataset.go);scrollTo({top:0,behavior:"smooth"})}});
   $("iClose").onclick=()=>$("info").classList.add("hide");
@@ -800,7 +879,7 @@ function start(d){
   addEventListener("click",e=>{if(!$("ctx").contains(e.target))closeMenu()});addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});addEventListener("scroll",closeMenu,true);
   $("reset").onclick=()=>{try{localStorage.removeItem("stinge-demo")}catch(e){}S=null;load({S:fresh()});applyDark();$("app").classList.add("hide");$("gate").classList.remove("hide");$("code").value=""};
   addEventListener("keydown",e=>{
-    if(S.tab!=="discover"||!$("overlay").classList.contains("hide")||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+    if(S.tab!=="discover"||!$("overlay").classList.contains("hide")||!$("pv").classList.contains("hide")||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
     if(e.key==="ArrowLeft")$("pass")?.click();
     if(e.key==="ArrowRight")$("like")?.click();
   });
