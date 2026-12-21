@@ -153,7 +153,8 @@ main{padding-block:28px 48px}#app main.wrap{padding-top:28px}
       <div class="chips" id="fSector" role="group" aria-labelledby="fSectorL"></div>
       <p class="flab" id="fNumL">They can write a check of at least</p>
       <div class="chips" id="fNum" role="radiogroup" aria-labelledby="fNumL"></div>
-      <button id="clearF" type="button">Clear filters</button>
+      <p class="small" id="fPend" style="margin:0" aria-live="polite"></p>
+      <div class="row"><button id="fGo" type="button" class="solid" style="flex:1">Discover</button><button id="clearF" type="button">Clear filters</button></div>
     </fieldset>
     <p class="small" id="poolNote"></p>
     <p class="small">All profiles here are fictional samples made for this demo. In the demo, some sample profiles are set to like you back so you can see a match.</p>
@@ -544,7 +545,10 @@ function fits(p){
   return true;
 }
 
+const cpF=f=>({kind:[...f.kind],sector:[...f.sector],num:f.num});
+function draft(){if(!S.fd||!Array.isArray(S.fd.kind))S.fd=cpF(S.f);return S.fd}
 function fillFilters(){
+  const D=draft();
   const inv=S.role==="founder";
   $("fLegend").textContent=inv?"Filter investors":"Filter startups";
   $("fKindL").textContent=inv?"Investor type":"Stage";
@@ -552,18 +556,20 @@ function fillFilters(){
   $("fKindL").innerHTML=(inv?"Investor type":"Stage")+" <small>(select all that apply)</small>";
   $("fSectorL").innerHTML="Sector <small>(select all that apply)</small>";
   $("fNumL").innerHTML=(inv?"They can write a check of at least":"Raising no more than")+" <small>(select one)</small>";
-  const multi=(id,opts,key)=>{const sel=S.f[key];
+  const multi=(id,opts,key)=>{const sel=D[key];
     $(id).innerHTML=`<button type="button" data-v="" aria-pressed="${!sel.length}">All</button>`+opts.map(o=>`<button type="button" data-v="${esc(o)}" aria-pressed="${sel.includes(o)}">${esc(o)}</button>`).join("");
     $(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{const v=b.dataset.v;
-      if(!v)S.f[key]=[];else S.f[key]=sel.includes(v)?sel.filter(x=>x!==v):sel.concat(v);
-      if(S.f[key].length===opts.length)S.f[key]=[];
-      S.last=null;save();fillFilters();renderDeck()});};
+      if(!v)D[key]=[];else D[key]=sel.includes(v)?sel.filter(x=>x!==v):sel.concat(v);
+      if(D[key].length===opts.length)D[key]=[];
+      save();fillFilters()});};
   renderFToggle();
   multi("fKind",inv?KINDS:STAGES,"kind");
   multi("fSector",SECTORS,"sector");
   const nums=inv?[["All","All amounts"],["50","$50"],["1000","$1K"],["10000","$10K"],["100000","$100K"],["1000000","$1M"]]:[["All","All amounts"],["50000","$50K"],["100000","$100K"],["250000","$250K"],["500000","$500K"],["1000000","$1M"]];
-  $("fNum").innerHTML=nums.map(([v,l])=>`<button type="button" role="radio" data-v="${v}" aria-checked="${S.f.num===v}">${esc(l)}</button>`).join("");
-  $("fNum").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.f.num=b.dataset.v;S.last=null;save();fillFilters();renderDeck()});
+  $("fNum").innerHTML=nums.map(([v,l])=>`<button type="button" role="radio" data-v="${v}" aria-checked="${D.num===v}">${esc(l)}</button>`).join("");
+  $("fNum").querySelectorAll("button").forEach(b=>b.onclick=()=>{D.num=b.dataset.v;save();fillFilters()});
+  const pend=JSON.stringify(D)!==JSON.stringify(S.f);
+  $("fPend").textContent=pend?"You've changed your filters. Tap Discover to see the results.":"";
 }
 
 function renderFToggle(){
@@ -891,9 +897,10 @@ function start(d){
     if(role==="investor"&&!$("acc").checked){$("gateErr").textContent="Investors need to confirm they're accredited before joining.";return}
     S.joined=true;S.role=role;S.acc=role==="investor";if(!S.tosAt)S.tosAt=today();save();showApp()};
   bindSettings();applyDark();
-  $("roleSel").onchange=()=>{S.role=$("roleSel").value;S.f={kind:[],sector:[],num:"All"};S.last=null;save();fillFilters();renderMeter();setTab(S.tab)};
+  $("roleSel").onchange=()=>{S.role=$("roleSel").value;S.f={kind:[],sector:[],num:"All"};S.fd=null;S.last=null;save();fillFilters();renderMeter();setTab(S.tab)};
   $("fToggle").onclick=()=>{S.fHide=!S.fHide;save();renderFToggle()};
-  $("clearF").onclick=()=>{S.f={kind:[],sector:[],num:"All"};save();fillFilters();renderDeck()};
+  $("clearF").onclick=()=>{S.fd={kind:[],sector:[],num:"All"};save();fillFilters()};
+  $("fGo").onclick=()=>{S.f=cpF(draft());S.last=null;save();fillFilters();renderDeck();if(innerWidth<820)$("deck").scrollIntoView({behavior:"smooth",block:"start"})};
   document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
   $("ovKeep").onclick=()=>$("overlay").classList.add("hide");
   addEventListener("click",e=>{if(!$("ctx").contains(e.target))closeMenu()});addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});addEventListener("scroll",closeMenu,true);

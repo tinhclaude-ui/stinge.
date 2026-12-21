@@ -18,6 +18,7 @@ Open `index.html` in any browser. There's no build step and nothing to install.
 - **Settings:** set an imaginary username, email, phone number and password (the password is never saved), turn on dark mode, choose notifications, edit your own profile with a live preview, and read the Terms of Service.
 - **People and startups are separate.** In investor view, tap a team member to open their profile ("Building ___"), then tap the startup name to jump back to the startup's page. Startups show a website link, and opening it first shows a "You're leaving Stinge" warning.
 - **Education and past jobs:** optional fields on people's profiles, shown only when filled in.
+- **Filters:** pick your filters, then tap **Discover** to apply them. Nothing changes until you do.
 - **Invited by:** every profile shows who vouched for that person.
 - **Profile picture:** upload a JPG, PNG or WebP photo (cropped to a circle and saved only in your browser), or pick a color for your initials. It shows in the header and on your profile preview.
 - You must agree to the Terms of Service to join. They include a rule against falsifying any information.
