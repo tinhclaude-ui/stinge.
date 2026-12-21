@@ -39,6 +39,16 @@ Researched December 2026. Each claim links to its source. This is not legal advi
 - Default to public places, let users report and block, and never allow money or documents to be requested in chat.
 - Massachusetts requires a written information security program from businesses that hold residents' personal information (201 CMR 17.00). Plan for it before storing real users' data.
 
+## 5. Small checks ($50 to $1M), like Kickstarter
+
+The demo now shows check sizes from $50 to $1M. Small checks change the legal picture:
+
+- **Kickstarter is not investing.** Backers pledge money for rewards and get no ownership. If Stinge ever handles small pledges for rewards, it's a different business from investing.
+- **Small *equity* checks from the public usually mean Regulation Crowdfunding.** All Reg CF transactions must happen online through an SEC-registered broker-dealer or funding portal. A company can raise at most $5 million through crowdfunding in 12 months, and non-accredited investors have yearly limits (for example, the greater of $2,500 or 5% of income or net worth when either is under $124,000). https://www.sec.gov/smallbusiness/exemptofferings/regcrowdfunding and https://www.sec.gov/resources-small-businesses/regulation-crowdfunding-guidance-issuers
+- **Mismatch in the demo:** Stinge still asks investors to confirm accredited status, but a $50 check mostly suits non-accredited people. Choose one path:
+  1. Keep Stinge accredited-only and introductions-only (small checks are just a profile label), or
+  2. Partner with a registered Reg CF funding portal and send founders there to actually raise. Stinge stays the place to meet.
+
 ## Open questions for Tinh
 
 - Likes or matches: which should the weekly limit apply to?
