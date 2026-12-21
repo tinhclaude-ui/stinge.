@@ -1,6 +1,6 @@
 # Roadmap (proposed)
 
-## Phase 1: clickable demo (this repo)
+## Phase 1: clickable demo (this repo) — done, December 2026
 Single HTML file, sample profiles, likes, matches, chat, coffee unlock and invite codes.
 
 ## Phase 1.5: test by hand (no code)

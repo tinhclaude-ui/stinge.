@@ -382,6 +382,9 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
 </style>
 
 <style>
+#leave{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:8}
+#leave .tbox{background:var(--bg);color:var(--ink);border-radius:20px;width:100%;display:grid}
+#leave header{padding:20px 24px 8px}#leave .tbody{padding:4px 24px 12px}#leave footer{padding:12px 24px 20px;border-top:1px solid var(--line)}
 #info{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:7}
 #info .tbox,#terms .tbox{background:var(--bg);color:var(--ink);border-radius:20px;max-width:720px;width:100%;max-height:88vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 #info header,#terms header{padding:20px 24px 8px}
@@ -400,6 +403,16 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
 <div id="pv" class="hide" role="dialog" aria-modal="true" aria-label="Profile">
   <div class="tbox"><div class="pvb" id="pvB"></div>
   <footer><button type="button" id="pvBack" class="hide">Back</button><button type="button" class="solid" id="pvClose">Close</button></footer></div>
+</div>
+<div id="leave" class="hide" role="dialog" aria-modal="true" aria-labelledby="lvT">
+  <div class="tbox" style="max-width:480px">
+    <header><h2 id="lvT" style="font-size:28px">You're leaving Stinge</h2></header>
+    <div class="tbody">
+      <p>You're about to open <b id="lvHost"></b> in a new tab.</p>
+      <p class="small">Stinge doesn't check outside websites. Never enter passwords, payment details or personal documents on a site you reached from a profile, and report anything that looks like a scam.</p>
+    </div>
+    <footer class="row"><button type="button" class="solid" id="lvStay">Stay on Stinge</button><a id="lvGo" class="btnlike" style="border:1.5px solid var(--ink);color:var(--ink);text-decoration:none" target="_blank" rel="noopener noreferrer">Continue</a></footer>
+  </div>
 </div>
 <div id="info" class="hide" role="dialog" aria-modal="true" aria-labelledby="iT">
   <div class="tbox">
@@ -829,6 +842,13 @@ function bindSettings(){
   $("ppForm").onsubmit=e=>{e.preventDefault();
     if(!String(S.me.person.name||"").trim())return say("ppMsg",0,"Add your name before saving.");
     save();say("ppMsg",1,"Profile saved! Just remember: everything on it has to be true.")};
+  document.addEventListener("click",e=>{const a=e.target.closest("a.weblink");if(!a)return;e.preventDefault();
+    let host=a.href;try{host=new URL(a.href).host}catch(x){}
+    $("lvHost").textContent=host;$("lvGo").href=a.href;$("leave").classList.remove("hide");$("lvStay").focus()});
+  $("lvStay").onclick=()=>$("leave").classList.add("hide");
+  $("lvGo").onclick=()=>setTimeout(()=>$("leave").classList.add("hide"),50);
+  $("leave").onclick=e=>{if(e.target.id==="leave")$("leave").classList.add("hide")};
+  addEventListener("keydown",e=>{if(e.key==="Escape")$("leave").classList.add("hide")});
   $("pvClose").onclick=closePV;
   $("pvBack").onclick=()=>{pvStack.pop();pvShow()};
   $("pv").onclick=e=>{if(e.target.id==="pv")closePV()};
