@@ -131,7 +131,7 @@ main{padding-block:28px 48px}#app main.wrap{padding-top:28px}
 .side{display:grid;gap:16px;align-content:start}
 #discover.nof{grid-template-columns:minmax(0,1fr)}
 #discover.nof .side{order:-1}
-#discover.nof #fBox,#discover.nof .side>p{display:none}
+#discover.nof #fBox,#discover.nof .side>p,#discover.nof #resetProf{display:none}
 .flab{margin:4px 0 0;font-weight:600}
 .flab small{font-weight:400;color:var(--mute);font-size:13px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -157,6 +157,8 @@ main{padding-block:28px 48px}#app main.wrap{padding-top:28px}
       <div class="row"><button id="fGo" type="button" class="solid" style="flex:1">Discover</button><button id="clearF" type="button">Clear filters</button></div>
     </fieldset>
     <p class="small" id="poolNote"></p>
+    <button type="button" id="resetProf" style="justify-self:start">Reset profiles</button>
+    <p class="small" id="resetNote" style="margin:-8px 0 0">Brings back every founder and investor profile, refills likes and clears matches, so you can show the demo again. Your account and settings stay.</p>
     <p class="small">All profiles here are fictional samples made for this demo. In the demo, some sample profiles are set to like you back so you can see a match.</p>
   </aside>
 </section>
@@ -611,7 +613,7 @@ function renderDeck(){
   const p=list[0];
   const out=S.used[S.role]>=LIMIT;
   if(!p){
-    $("deck").innerHTML=`<div class="empty"><h2 style="font-size:32px">You've seen everyone</h2><p style="margin:0">No more profiles match these filters. Try clearing them, or check back next week when new members join.</p>${S.last&&S.last.a==="pass"?'<button id="undo" type="button">Undo last pass</button>':""}</div>`;
+    $("deck").innerHTML=`<div class="empty"><h2 style="font-size:32px">You've seen everyone</h2><p style="margin:0">No more profiles match these filters. Try clearing them, or check back next week when new members join.</p><button type="button" class="solid" data-resetprof>Reset profiles for the demo</button>${S.last&&S.last.a==="pass"?'<button id="undo" type="button">Undo last pass</button>':""}</div>`;
     bindUndo();return;
   }
   $("deck").innerHTML=`<article class="profile">
@@ -900,6 +902,14 @@ function start(d){
   $("roleSel").onchange=()=>{S.role=$("roleSel").value;S.f={kind:[],sector:[],num:"All"};S.fd=null;S.last=null;save();fillFilters();renderMeter();setTab(S.tab)};
   $("fToggle").onclick=()=>{S.fHide=!S.fHide;save();renderFToggle()};
   $("clearF").onclick=()=>{S.fd={kind:[],sector:[],num:"All"};save();fillFilters()};
+  let rArm=0,rT;
+  const doReset=b=>{if(!rArm){rArm=1;b.textContent="Tap again to confirm";clearTimeout(rT);rT=setTimeout(()=>{rArm=0;b.textContent=b.id==="resetProf"?"Reset profiles":"Reset profiles for the demo"},4000);return}
+    rArm=0;clearTimeout(rT);
+    S.seen={founder:[],investor:[]};S.used={founder:0,investor:0};S.matches=[];S.open=null;S.last=null;S.f={kind:[],sector:[],num:"All"};S.fd=null;
+    save();fillFilters();renderMeter();renderDeck();$("resetProf").textContent="Reset profiles";$("resetNote").textContent="Done! Every profile is back, likes are full and matches are cleared.";
+    setTimeout(()=>$("resetNote").textContent="Brings back every founder and investor profile, refills likes and clears matches, so you can show the demo again. Your account and settings stay.",4000)};
+  $("resetProf").onclick=()=>doReset($("resetProf"));
+  document.addEventListener("click",e=>{const b=e.target.closest("[data-resetprof]");if(b)doReset(b)});
   $("fGo").onclick=()=>{S.f=cpF(draft());S.last=null;save();fillFilters();renderDeck();if(innerWidth<820)$("deck").scrollIntoView({behavior:"smooth",block:"start"})};
   document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
   $("ovKeep").onclick=()=>$("overlay").classList.add("hide");
