@@ -110,6 +110,9 @@ main{padding-block:24px 48px}
 .acts{display:flex;gap:12px;padding:0 28px 28px}
 .acts button{flex:1;min-height:56px;font-size:18px}
 .side{display:grid;gap:16px;align-content:start}
+#discover.nof{grid-template-columns:minmax(0,1fr)}
+#discover.nof .side{order:-1}
+#discover.nof #fBox,#discover.nof .side>p{display:none}
 .flab{margin:4px 0 0;font-weight:600}
 .flab small{font-weight:400;color:var(--mute);font-size:13px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -122,7 +125,8 @@ main{padding-block:24px 48px}
 <section id="discover" role="tabpanel">
   <div id="deck"></div>
   <aside class="side">
-    <fieldset>
+    <button type="button" id="fToggle" aria-controls="fBox" aria-expanded="true" style="justify-self:start">Hide filters</button>
+    <fieldset id="fBox">
       <legend id="fLegend">Filter investors</legend>
       <p class="flab" id="fKindL">Investor type</p>
       <div class="chips" id="fKind" role="group" aria-labelledby="fKindL"></div>
@@ -416,6 +420,7 @@ function fillFilters(){
       if(!v)S.f[key]=[];else S.f[key]=sel.includes(v)?sel.filter(x=>x!==v):sel.concat(v);
       if(S.f[key].length===opts.length)S.f[key]=[];
       S.last=null;save();fillFilters();renderDeck()});};
+  renderFToggle();
   multi("fKind",inv?KINDS:STAGES,"kind");
   multi("fSector",SECTORS,"sector");
   const nums=inv?[["All","All amounts"],["25000","$25K"],["100000","$100K"],["500000","$500K"],["1000000","$1M"]]:[["All","All amounts"],["250000","$250K"],["500000","$500K"],["1000000","$1M"],["2000000","$2M"]];
@@ -423,6 +428,12 @@ function fillFilters(){
   $("fNum").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.f.num=b.dataset.v;S.last=null;save();fillFilters();renderDeck()});
 }
 
+function renderFToggle(){
+  const n=S.f.kind.length+S.f.sector.length+(S.f.num!=="All"?1:0);
+  $("discover").classList.toggle("nof",!!S.fHide);
+  $("fToggle").setAttribute("aria-expanded",!S.fHide);
+  $("fToggle").textContent=S.fHide?"Show filters"+(n?" ("+n+" on)":""):"Hide filters";
+}
 function renderMeter(){
   const left=LIMIT-S.used[S.role];
   $("meter").textContent=left+" of "+LIMIT+" likes left this week";
@@ -643,6 +654,7 @@ function start(d){
     S.joined=true;S.role=role;S.acc=role==="investor";if(!S.tosAt)S.tosAt=today();save();showApp()};
   bindSettings();applyDark();
   $("roleSel").onchange=()=>{S.role=$("roleSel").value;S.f={kind:[],sector:[],num:"All"};S.last=null;save();fillFilters();renderMeter();setTab(S.tab)};
+  $("fToggle").onclick=()=>{S.fHide=!S.fHide;save();renderFToggle()};
   $("clearF").onclick=()=>{S.f={kind:[],sector:[],num:"All"};save();fillFilters();renderDeck()};
   document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
   $("ovKeep").onclick=()=>$("overlay").classList.add("hide");
