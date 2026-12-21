@@ -347,7 +347,7 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
 const INVESTORS=[
  {id:"i1",name:"Dana Whitfield",kind:"Angel",min:500,max:5000,stages:["Pre-seed","Seed"],sectors:["Fintech","Consumer"],city:"Boston",bio:"Former product lead at a payments company. Writes small first checks and helps with pricing.",looks:"Founders who've talked to 50+ customers before raising.",likes:true},
  {id:"i2",name:"Harbor Lane Ventures",kind:"Seed fund",min:100000,max:1000000,stages:["Seed"],sectors:["Climate","Hardware"],city:"Cambridge",bio:"Small seed fund backing climate hardware teams in New England.",looks:"A working prototype and a technical cofounder.",likes:false},
- {id:"i3",name:"Priya Raman",kind:"Angel",min:50,max:1000,stages:["Pre-seed"],sectors:["Health","AI"],city:"Boston",bio:"Physician and part-time angel. Interested in tools that save clinicians time.",looks:"Clinical input on the team from day one.",likes:true},
+ {id:"i3",name:"Priya Raman",kind:"Angel",min:50,max:1000,stages:["Pre-seed"],sectors:["Health","Biotech","AI"],city:"Boston",bio:"Physician and part-time angel. Interested in tools that save clinicians time.",looks:"Clinical input on the team from day one.",likes:true},
  {id:"i4",name:"North End Angels",kind:"Angel syndicate",min:5000,max:50000,stages:["Pre-seed","Seed"],sectors:["Consumer","Education"],city:"Boston",bio:"A group of 30 local angels who invest together each quarter.",looks:"Boston-area teams with early revenue.",likes:false},
  {id:"i5",name:"Marcus Ibe",kind:"Angel",min:1000,max:25000,stages:["Seed"],sectors:["AI","Fintech"],city:"San Francisco",bio:"Two-time founder, one exit. Invests in developer tools and fintech infrastructure.",looks:"Fast-moving teams that ship weekly.",likes:true},
  {id:"i6",name:"Commonwealth Micro VC",kind:"Micro VC",min:50000,max:500000,stages:["Pre-seed","Seed"],sectors:["Education","Health"],city:"Boston",bio:"Micro VC focused on edtech and digital health.",looks:"Clear evidence that users come back weekly.",likes:false},
@@ -362,9 +362,10 @@ const STARTUPS=[
  {id:"s5",name:"Gridwise Home",line:"Shifts home battery use to the cheapest hours automatically.",stage:"Seed",raise:750000,sectors:["Climate","AI"],city:"Somerville",team:[["Nora Fitz","CEO"],["Leo Marsh","CTO, power systems PhD"]],traction:"$18K monthly revenue",likes:false},
  {id:"s6",name:"Crumb",line:"Surplus bakery goods sold at closing time through a simple app.",stage:"Pre-seed",raise:40000,sectors:["Consumer"],city:"Boston",team:[["Isa Moreno","CEO"],["Dev Shah","CTO"]],traction:"22 bakeries, 4,000 orders",likes:true},
  {id:"s7",name:"Claimkit",line:"Helps small clinics catch insurance claim errors before they're sent.",stage:"Seed",raise:300000,sectors:["Health","Fintech"],city:"Boston",team:[["Grace Liu","CEO, former billing manager"],["Omar Aziz","CTO"]],traction:"11 clinics paying",likes:false},
+ {id:"s9",name:"Cellwise Bio",line:"Faster, cheaper tests for antibiotic resistance in hospital labs.",stage:"Pre-seed",raise:500000,sectors:["Biotech","Health"],city:"Cambridge",team:[["Hana Sato","CEO, microbiology PhD"],["Luis Ortega","CSO, former lab director"]],traction:"Prototype test tried in 1 partner lab",likes:true},
  {id:"s8",name:"Tutorloop",line:"Turns a teacher's lesson plan into practice sets for each student.",stage:"Seed",raise:200000,sectors:["Education","AI"],city:"San Francisco",team:[["Ben Ortiz","CEO, former teacher"],["Yara Haddad","ML engineer"]],traction:"60 schools on a free pilot",likes:true}
 ];
-const SECTORS=["AI","Climate","Consumer","Education","Fintech","Hardware","Health"];
+const SECTORS=["AI","Biotech","Climate","Consumer","Education","Fintech","Hardware","Health"];
 const KINDS=["Angel","Angel syndicate","Micro VC","Seed fund"];
 const STAGES=["Pre-seed","Seed","Series A"];
 const LIMIT=10, NEED=3, MINLEN=20;
@@ -561,8 +562,8 @@ const today=()=>new Date().toLocaleDateString([], {month:"short",day:"numeric",y
 const say=(id,ok,t)=>{const e=$(id);e.className=ok?"msgok":"msgbad";e.textContent=t};
 const list=v=>String(v||"").split(",").map(x=>x.trim()).filter(Boolean);
 const PF={
- founder:[["name","Startup name","text","",1],["line","One-line description","text","full"],["stage","Stage","select:Pre-seed|Seed|Series A"],["raise","Raising (up to $1M)","number"],["city","Based in","text"],["sectors","Sectors (select all that apply)","multi:AI|Climate|Consumer|Education|Fintech|Hardware|Health","full"],["team","Team (one per line: Name, role)","textarea","full"],["traction","Traction","text","full"]],
- investor:[["name","Your name or fund","text","",1],["kind","Investor type","select:Angel|Angel syndicate|Micro VC|Seed fund"],["min","Smallest check ($50 to $1M)","number"],["max","Largest check ($50 to $1M)","number"],["stages","Stages (select all that apply)","multi:Pre-seed|Seed|Series A","full"],["sectors","Sectors (select all that apply)","multi:AI|Climate|Consumer|Education|Fintech|Hardware|Health","full"],["city","Based in","text"],["bio","About you","textarea","full"],["looks","What you look for","textarea","full"]]
+ founder:[["name","Startup name","text","",1],["line","One-line description","text","full"],["stage","Stage","select:Pre-seed|Seed|Series A"],["raise","Raising (up to $1M)","number"],["city","Based in","text"],["sectors","Sectors (select all that apply)","multi:AI|Biotech|Climate|Consumer|Education|Fintech|Hardware|Health","full"],["team","Team (one per line: Name, role)","textarea","full"],["traction","Traction","text","full"]],
+ investor:[["name","Your name or fund","text","",1],["kind","Investor type","select:Angel|Angel syndicate|Micro VC|Seed fund"],["min","Smallest check ($50 to $1M)","number"],["max","Largest check ($50 to $1M)","number"],["stages","Stages (select all that apply)","multi:Pre-seed|Seed|Series A","full"],["sectors","Sectors (select all that apply)","multi:AI|Biotech|Climate|Consumer|Education|Fintech|Hardware|Health","full"],["city","Based in","text"],["bio","About you","textarea","full"],["looks","What you look for","textarea","full"]]
 };
 function meObj(role){
   const m=S.me[role];
