@@ -19,3 +19,4 @@ Single HTML file, sample profiles, likes, matches, chat, coffee unlock and invit
 - ID verification before coffee chats.
 - Smarter ranking: show founders investors whose check size and stage fit them.
 - Events in Boston where matches meet in person.
+- **Connections from invites (once the app grows):** use who invited whom to suggest people and allow warm introductions, like "Recommend to someone" for people you invited. Profiles already show "Invited by" as a first step.
