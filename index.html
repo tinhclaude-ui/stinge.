@@ -310,6 +310,42 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
 </section>
 
 </main>
+<style>
+#foot{background:#0b1a1c;color:#fff;margin-top:48px}
+#foot .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:32px;padding-block:56px 28px}
+#foot .logo{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:clamp(34px,4vw,46px);line-height:1}
+#foot h4{margin:0 0 14px;font-weight:400;font-size:17px;color:#9cb4b6}
+#foot ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#foot ul button,#foot ul a{background:none;border:0;padding:0;min-height:32px;color:#fff;font-weight:600;font-size:17px;text-align:left;border-radius:6px;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
+#foot ul button:hover,#foot ul a:hover{color:#5fe0e0}
+#foot .bot{grid-column:1/-1;display:flex;gap:24px;flex-wrap:wrap;align-items:center;color:#9cb4b6;font-size:15px;padding-top:28px;border-top:1px solid #21393c}
+#foot .bot b{color:#fff}
+@media(max-width:760px){#foot .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#foot .brandcol{grid-column:1/-1}}
+</style>
+<footer id="foot">
+  <div class="wrap">
+    <div class="brandcol"><div class="logo">Stinge</div><p style="color:#9cb4b6;margin:12px 0 0;max-width:30ch">Where founders and investors meet for coffee.</p></div>
+    <nav aria-label="Index"><h4>Index</h4><ul>
+      <li><button type="button" data-go="about">How it works</button></li>
+      <li><button type="button" data-go="discover">Discover</button></li>
+      <li><button type="button" data-go="matches">Matches</button></li>
+      <li><button type="button" data-go="invites">Invites</button></li>
+      <li><button type="button" data-go="settings">Settings</button></li>
+    </ul></nav>
+    <nav aria-label="Resources"><h4>Resources</h4><ul>
+      <li><button type="button" data-info="tips">Safe Coffee Chat Tips</button></li>
+      <li><button type="button" data-info="faq">FAQ</button></li>
+      <li><button type="button" data-info="trust">Trust &amp; Safety</button></li>
+      <li><a href="https://github.com/tinhclaude-ui/stinge." target="_blank" rel="noopener">GitHub</a></li>
+    </ul></nav>
+    <nav aria-label="Legal"><h4>Legal</h4><ul>
+      <li><button type="button" data-terms>Terms</button></li>
+      <li><button type="button" data-info="privacy">Privacy</button></li>
+      <li><button type="button" data-info="invest">Not Investment Advice</button></li>
+    </ul></nav>
+    <div class="bot"><span>© 2026 Stinge</span><b>English (US)</b><span>A demo. All profiles are fictional.</span></div>
+  </div>
+</footer>
 </div>
 
 <style>
@@ -320,6 +356,13 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
 </style>
 
 <style>
+#info{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:7}
+#info .tbox,#terms .tbox{background:var(--bg);color:var(--ink);border-radius:20px;max-width:720px;width:100%;max-height:88vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#info header,#terms header{padding:20px 24px 8px}
+#info .tbody,#terms .tbody{overflow:auto;padding:4px 24px 12px}
+#info .tbody h3{font-size:18px;margin:18px 0 6px}
+#info .tbody p,#info .tbody li{margin:0 0 8px}
+#info footer,#terms footer{padding:12px 24px 20px;border-top:1px solid var(--line)}
 #terms{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:7}
 #terms .tbox{background:var(--bg);color:var(--ink);border-radius:20px;max-width:720px;width:100%;max-height:88vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 #terms header{padding:20px 24px 8px}
@@ -328,6 +371,13 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
 #terms .tbody p,#terms .tbody li{margin:0 0 8px}
 #terms footer{padding:12px 24px 20px;border-top:1px solid var(--line)}
 </style>
+<div id="info" class="hide" role="dialog" aria-modal="true" aria-labelledby="iT">
+  <div class="tbox">
+    <header><h2 id="iT" style="font-size:30px"></h2></header>
+    <div class="tbody" id="iB"></div>
+    <footer class="row"><button type="button" class="solid" id="iClose">Close</button></footer>
+  </div>
+</div>
 <div id="terms" class="hide" role="dialog" aria-modal="true" aria-labelledby="tT">
   <div class="tbox">
     <header><h2 id="tT" style="font-size:30px">Stinge Terms of Service</h2><p class="small" style="margin:6px 0 0">Draft for the demo, December 2026. This draft hasn't been reviewed by a lawyer and isn't legal advice.</p></header>
@@ -660,6 +710,15 @@ function renderSettings(){
   ["aMsg","pwMsg","pfMsg"].forEach(i=>$(i).textContent="");
 }
 function applyDark(){document.documentElement.classList.toggle("dark",!!S.dark)}
+
+const INFO={
+ tips:["Safe Coffee Chat Tips",`<ul><li>Meet in a public place, like a busy café, or start with a video call.</li><li>Tell a friend where you're going and when.</li><li>Check the person is real first: look them up and ask for a company email or LinkedIn.</li><li>Never send money, passwords, ID or bank details, before or after a meeting.</li><li>You can leave at any time. Trust your gut.</li><li>Report anyone who breaks the Terms of Service.</li></ul>`],
+ faq:["FAQ",`<h3>Who can join?</h3><p>Anyone 18 or older with an invite code from a current member.</p><h3>How many likes do I get?</h3><p>10 a week. They reset every Monday.</p><h3>When does a coffee chat unlock?</h3><p>After each of you sends at least 3 messages of 20 or more characters.</p><h3>Does Stinge handle investments?</h3><p>No. Stinge only makes introductions. It doesn't sell securities, hold money or take a fee from any deal.</p><h3>Does it cost anything?</h3><p>The demo is free. Pricing for a real version hasn't been decided.</p>`],
+ trust:["Trust & Safety",`<p>Stinge only works if people can trust each other. That means:</p><ul><li><b>No false information.</b> Fake identities, made-up traction and false accredited-investor claims break the Terms of Service.</li><li><b>Invite-only.</b> Every member is vouched for by someone already on Stinge.</li><li><b>Talk before meeting.</b> Coffee chats unlock only after a real conversation.</li><li><b>Report and block.</b> A real version would let you report or block anyone, and review every report.</li></ul><p class="small">Some of these, like reporting and identity checks, are planned and aren't in the demo yet.</p>`],
+ privacy:["Privacy",`<p>This is a demo, so here's exactly what happens to your data:</p><ul><li>Everything you enter is saved only in this browser, on this device. Nothing is sent to a server.</li><li>Your password is never saved, not even in the browser.</li><li>"Reset the demo" on How it works deletes everything.</li></ul><p class="small">A real version of Stinge would need a full privacy policy, reviewed by a lawyer, before anyone signs up.</p>`],
+ invest:["Not Investment Advice",`<p>Stinge helps founders and investors meet. Nothing on Stinge is an offer to sell or buy securities, or investment, legal or tax advice.</p><p>Profiles are written by members and aren't checked by Stinge in this demo. Do your own research and talk to your own advisers before investing.</p>`]
+};
+function openInfo(k){const [t,b]=INFO[k];$("iT").textContent=t;$("iB").innerHTML=b;$("info").classList.remove("hide");$("iClose").focus()}
 function openTerms(){$("terms").classList.remove("hide");$("tClose").focus()}
 function bindSettings(){
   $("picFile").onchange=e=>{loadPic(e.target.files[0]);e.target.value=""};
@@ -689,7 +748,10 @@ function bindSettings(){
     if(S.role==="investor"&&+m.min&&+m.max&&+m.min>+m.max)return say("pfMsg",0,"Your smallest check can't be bigger than your largest.");
     save();say("pfMsg",1,"Profile saved. Remember: everything on it must be true.")};
   $("signOut").onclick=()=>{S.joined=false;save();$("app").classList.add("hide");$("gate").classList.remove("hide");$("code").value=""};
-  document.addEventListener("click",e=>{if(e.target.closest("[data-terms]"))openTerms()});
+  document.addEventListener("click",e=>{if(e.target.closest("[data-terms]"))openTerms();const i=e.target.closest("[data-info]");if(i)openInfo(i.dataset.info);const g=e.target.closest("[data-go]");if(g){setTab(g.dataset.go);scrollTo({top:0,behavior:"smooth"})}});
+  $("iClose").onclick=()=>$("info").classList.add("hide");
+  $("info").onclick=e=>{if(e.target.id==="info")$("info").classList.add("hide")};
+  addEventListener("keydown",e=>{if(e.key==="Escape")$("info").classList.add("hide")});
   $("tClose").onclick=()=>$("terms").classList.add("hide");
   $("terms").onclick=e=>{if(e.target.id==="terms")$("terms").classList.add("hide")};
   addEventListener("keydown",e=>{if(e.key==="Escape")$("terms").classList.add("hide")});
