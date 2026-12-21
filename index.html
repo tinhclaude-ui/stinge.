@@ -110,6 +110,11 @@ main{padding-block:24px 48px}
 .acts{display:flex;gap:12px;padding:0 28px 28px}
 .acts button{flex:1;min-height:56px;font-size:18px}
 .side{display:grid;gap:16px;align-content:start}
+.flab{margin:4px 0 0;font-weight:600}
+.flab small{font-weight:400;color:var(--mute);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;padding:0 14px;border:1.5px solid var(--line);font-size:15px}
+.chips button[aria-pressed=true],.chips button[aria-checked=true]{background:var(--pop);border-color:var(--pop);color:#fff}
 .side fieldset{border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px;margin:0}
 .empty{background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:40px 28px;display:grid;gap:12px;justify-items:start}
 @media(max-width:820px){#discover{grid-template-columns:1fr}}
@@ -119,12 +124,12 @@ main{padding-block:24px 48px}
   <aside class="side">
     <fieldset>
       <legend id="fLegend">Filter investors</legend>
-      <label for="fKind" id="fKindL">Investor type</label>
-      <select id="fKind"></select>
-      <label for="fSector">Sector</label>
-      <select id="fSector"></select>
-      <label for="fNum" id="fNumL">They can write a check of at least</label>
-      <select id="fNum"></select>
+      <p class="flab" id="fKindL">Investor type</p>
+      <div class="chips" id="fKind" role="group" aria-labelledby="fKindL"></div>
+      <p class="flab" id="fSectorL">Sector</p>
+      <div class="chips" id="fSector" role="group" aria-labelledby="fSectorL"></div>
+      <p class="flab" id="fNumL">They can write a check of at least</p>
+      <div class="chips" id="fNum" role="radiogroup" aria-labelledby="fNumL"></div>
       <button id="clearF" type="button">Clear filters</button>
     </fieldset>
     <p class="small" id="poolNote"></p>
@@ -355,9 +360,9 @@ const STARTUPS=[
  {id:"s7",name:"Claimkit",line:"Helps small clinics catch insurance claim errors before they're sent.",stage:"Seed",raise:900e3,sectors:["Health","Fintech"],city:"Boston",team:[["Grace Liu","CEO, former billing manager"],["Omar Aziz","CTO"]],traction:"11 clinics paying",likes:false},
  {id:"s8",name:"Tutorloop",line:"Turns a teacher's lesson plan into practice sets for each student.",stage:"Seed",raise:750e3,sectors:["Education","AI"],city:"San Francisco",team:[["Ben Ortiz","CEO, former teacher"],["Yara Haddad","ML engineer"]],traction:"60 schools on a free pilot",likes:true}
 ];
-const SECTORS=["Any","AI","Climate","Consumer","Education","Fintech","Hardware","Health"];
-const KINDS=["Any","Angel","Angel syndicate","Micro VC","Seed fund"];
-const STAGES=["Any","Pre-seed","Seed","Series A"];
+const SECTORS=["AI","Climate","Consumer","Education","Fintech","Hardware","Health"];
+const KINDS=["Angel","Angel syndicate","Micro VC","Seed fund"];
+const STAGES=["Pre-seed","Seed","Series A"];
 const LIMIT=10, NEED=3, MINLEN=20;
 const REPLIES={
  founder:["Thanks for the like. What are you raising for, specifically, over the next 12 months?","That's clear. What's the one number you watch most right now?","Makes sense. I'm in Boston most weeks if a coffee works later."],
@@ -368,7 +373,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const money=n=>n>=1e6?"$"+(n/1e6).toFixed(n%1e6?1:0)+"M":"$"+Math.round(n/1e3)+"K";
 const initials=n=>n.split(" ").map(w=>w[0]).slice(0,2).join("");
 const weekKey=()=>{const d=new Date();const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
-const fresh=()=>({joined:false,role:"founder",acc:false,tab:"discover",used:{founder:0,investor:0},week:weekKey(),seen:{founder:[],investor:[]},last:null,matches:[],open:null,f:{kind:"Any",sector:"Any",num:"Any"},codes:null,acct:{user:"",email:"",phone:"",pwAt:""},dark:false,notif:{match:true,msg:true,coffee:true},me:{founder:{},investor:{}},tosAt:""});
+const fresh=()=>({joined:false,role:"founder",acc:false,tab:"discover",used:{founder:0,investor:0},week:weekKey(),seen:{founder:[],investor:[]},last:null,matches:[],open:null,f:{kind:[],sector:[],num:"All"},codes:null,acct:{user:"",email:"",phone:"",pwAt:""},dark:false,notif:{match:true,msg:true,coffee:true},me:{founder:{},investor:{}},tosAt:""});
 let S;
 
 function save(){try{localStorage.setItem("stinge-demo",JSON.stringify(S))}catch(e){}}
@@ -376,6 +381,7 @@ function load(d){
   let s=d&&d.S;
   if(!s){try{s=JSON.parse(localStorage.getItem("stinge-demo")||"null")}catch(e){s=null}}
   S=Object.assign(fresh(),s||{});
+  if(!Array.isArray(S.f.kind)||!Array.isArray(S.f.sector))S.f={kind:[],sector:[],num:"All"};
   for(const k of ["acct","notif","me"])S[k]=Object.assign(fresh()[k],S[k]||{});
   if(S.week!==weekKey()){S.week=weekKey();S.used={founder:0,investor:0}}
   if(!S.codes)S.codes=[0,1,2].map(()=>({c:"STG-"+Math.random().toString(36).slice(2,6).toUpperCase(),used:false}));
@@ -385,13 +391,13 @@ const byId=id=>INVESTORS.concat(STARTUPS).find(p=>p.id===id);
 
 function fits(p){
   const f=S.f;
-  if(f.sector!=="Any"&&!p.sectors.includes(f.sector))return false;
+  if(f.sector.length&&!p.sectors.some(x=>f.sector.includes(x)))return false;
   if(S.role==="founder"){
-    if(f.kind!=="Any"&&p.kind!==f.kind)return false;
-    if(f.num!=="Any"&&p.max<+f.num)return false;
+    if(f.kind.length&&!f.kind.includes(p.kind))return false;
+    if(f.num!=="All"&&p.max<+f.num)return false;
   }else{
-    if(f.kind!=="Any"&&p.stage!==f.kind)return false;
-    if(f.num!=="Any"&&p.raise>+f.num)return false;
+    if(f.kind.length&&!f.kind.includes(p.stage))return false;
+    if(f.num!=="All"&&p.raise>+f.num)return false;
   }
   return true;
 }
@@ -401,11 +407,20 @@ function fillFilters(){
   $("fLegend").textContent=inv?"Filter investors":"Filter startups";
   $("fKindL").textContent=inv?"Investor type":"Stage";
   $("fNumL").textContent=inv?"They can write a check of at least":"Raising no more than";
-  const opt=(a,v)=>a.map(x=>`<option value="${esc(x[0])}"${x[0]===v?" selected":""}>${esc(x[1])}</option>`).join("");
-  $("fKind").innerHTML=opt((inv?KINDS:STAGES).map(x=>[x,x]),S.f.kind);
-  $("fSector").innerHTML=opt(SECTORS.map(x=>[x,x]),S.f.sector);
-  const nums=inv?[["Any","Any amount"],["25000","$25K"],["100000","$100K"],["500000","$500K"],["1000000","$1M"]]:[["Any","Any amount"],["250000","$250K"],["500000","$500K"],["1000000","$1M"],["2000000","$2M"]];
-  $("fNum").innerHTML=opt(nums,S.f.num);
+  $("fKindL").innerHTML=(inv?"Investor type":"Stage")+" <small>(select all that apply)</small>";
+  $("fSectorL").innerHTML="Sector <small>(select all that apply)</small>";
+  $("fNumL").innerHTML=(inv?"They can write a check of at least":"Raising no more than")+" <small>(select one)</small>";
+  const multi=(id,opts,key)=>{const sel=S.f[key];
+    $(id).innerHTML=`<button type="button" data-v="" aria-pressed="${!sel.length}">All</button>`+opts.map(o=>`<button type="button" data-v="${esc(o)}" aria-pressed="${sel.includes(o)}">${esc(o)}</button>`).join("");
+    $(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{const v=b.dataset.v;
+      if(!v)S.f[key]=[];else S.f[key]=sel.includes(v)?sel.filter(x=>x!==v):sel.concat(v);
+      if(S.f[key].length===opts.length)S.f[key]=[];
+      S.last=null;save();fillFilters();renderDeck()});};
+  multi("fKind",inv?KINDS:STAGES,"kind");
+  multi("fSector",SECTORS,"sector");
+  const nums=inv?[["All","All amounts"],["25000","$25K"],["100000","$100K"],["500000","$500K"],["1000000","$1M"]]:[["All","All amounts"],["250000","$250K"],["500000","$500K"],["1000000","$1M"],["2000000","$2M"]];
+  $("fNum").innerHTML=nums.map(([v,l])=>`<button type="button" role="radio" data-v="${v}" aria-checked="${S.f.num===v}">${esc(l)}</button>`).join("");
+  $("fNum").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.f.num=b.dataset.v;S.last=null;save();fillFilters();renderDeck()});
 }
 
 function renderMeter(){
@@ -535,8 +550,8 @@ const today=()=>new Date().toLocaleDateString([], {month:"short",day:"numeric",y
 const say=(id,ok,t)=>{const e=$(id);e.className=ok?"msgok":"msgbad";e.textContent=t};
 const list=v=>String(v||"").split(",").map(x=>x.trim()).filter(Boolean);
 const PF={
- founder:[["name","Startup name","text","",1],["line","One-line description","text","full"],["stage","Stage","select:Pre-seed|Seed|Series A"],["raise","Raising ($)","number"],["city","Based in","text"],["sectors","Sectors (comma-separated)","text"],["team","Team (one per line: Name, role)","textarea","full"],["traction","Traction","text","full"]],
- investor:[["name","Your name or fund","text","",1],["kind","Investor type","select:Angel|Angel syndicate|Micro VC|Seed fund"],["min","Smallest check ($)","number"],["max","Largest check ($)","number"],["stages","Stages (comma-separated)","text"],["sectors","Sectors (comma-separated)","text"],["city","Based in","text"],["bio","About you","textarea","full"],["looks","What you look for","textarea","full"]]
+ founder:[["name","Startup name","text","",1],["line","One-line description","text","full"],["stage","Stage","select:Pre-seed|Seed|Series A"],["raise","Raising ($)","number"],["city","Based in","text"],["sectors","Sectors (select all that apply)","multi:AI|Climate|Consumer|Education|Fintech|Hardware|Health","full"],["team","Team (one per line: Name, role)","textarea","full"],["traction","Traction","text","full"]],
+ investor:[["name","Your name or fund","text","",1],["kind","Investor type","select:Angel|Angel syndicate|Micro VC|Seed fund"],["min","Smallest check ($)","number"],["max","Largest check ($)","number"],["stages","Stages (select all that apply)","multi:Pre-seed|Seed|Series A","full"],["sectors","Sectors (select all that apply)","multi:AI|Climate|Consumer|Education|Fintech|Hardware|Health","full"],["city","Based in","text"],["bio","About you","textarea","full"],["looks","What you look for","textarea","full"]]
 };
 function meObj(role){
   const m=S.me[role];
@@ -559,12 +574,14 @@ function renderSettings(){
   $("pfFields").innerHTML=PF[r].map(([k,l,t,w,req])=>{
     const id="pf_"+k,v=esc(m[k]??"");
     let f;
-    if(t.startsWith("select:"))f=`<select id="${id}">${t.slice(7).split("|").map(o=>`<option${o===m[k]?" selected":""}>${esc(o)}</option>`).join("")}</select>`;
+    if(t.startsWith("multi:")){const cur=list(m[k]);f=`<div class="chips" id="${id}" role="group">${t.slice(6).split("|").map(o=>`<button type="button" data-v="${esc(o)}" aria-pressed="${cur.includes(o)}">${esc(o)}</button>`).join("")}</div>`;}
+    else if(t.startsWith("select:"))f=`<select id="${id}">${t.slice(7).split("|").map(o=>`<option${o===m[k]?" selected":""}>${esc(o)}</option>`).join("")}</select>`;
     else if(t==="textarea")f=`<textarea id="${id}" rows="3">${v}</textarea>`;
     else f=`<input id="${id}" type="${t}" value="${v}"${t==="number"?' min="0" step="1000" inputmode="numeric"':""}>`;
-    return `<div class="${w==="full"?"full":""}" style="display:grid;gap:6px"><label for="${id}">${esc(l)}${req?" (required)":""}</label>${f}</div>`;
+    return `<div class="${w==="full"?"full":""}" style="display:grid;gap:6px">${t.startsWith("multi:")?`<span>${esc(l)}</span>`:`<label for="${id}">${esc(l)}${req?" (required)":""}</label>`}${f}</div>`;
   }).join("");
   $("pfFields").querySelectorAll("input,select,textarea").forEach(e=>e.oninput=()=>{S.me[S.role][e.id.slice(3)]=e.value;renderPrev()});
+  $("pfFields").querySelectorAll(".chips").forEach(g=>g.querySelectorAll("button").forEach(b=>b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);S.me[S.role][g.id.slice(3)]=[...g.querySelectorAll('[aria-pressed=true]')].map(x=>x.dataset.v).join(", ");renderPrev()}));
   renderPrev();
   ["aMsg","pwMsg","pfMsg"].forEach(i=>$(i).textContent="");
 }
@@ -625,9 +642,8 @@ function start(d){
     if(role==="investor"&&!$("acc").checked){$("gateErr").textContent="Investors need to confirm accredited status to join.";return}
     S.joined=true;S.role=role;S.acc=role==="investor";if(!S.tosAt)S.tosAt=today();save();showApp()};
   bindSettings();applyDark();
-  $("roleSel").onchange=()=>{S.role=$("roleSel").value;S.f={kind:"Any",sector:"Any",num:"Any"};S.last=null;save();fillFilters();renderMeter();setTab(S.tab)};
-  ["fKind","fSector","fNum"].forEach((id,i)=>$(id).onchange=()=>{S.f[["kind","sector","num"][i]]=$(id).value;S.last=null;save();renderDeck()});
-  $("clearF").onclick=()=>{S.f={kind:"Any",sector:"Any",num:"Any"};save();fillFilters();renderDeck()};
+  $("roleSel").onchange=()=>{S.role=$("roleSel").value;S.f={kind:[],sector:[],num:"All"};S.last=null;save();fillFilters();renderMeter();setTab(S.tab)};
+  $("clearF").onclick=()=>{S.f={kind:[],sector:[],num:"All"};save();fillFilters();renderDeck()};
   document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
   $("ovKeep").onclick=()=>$("overlay").classList.add("hide");
   addEventListener("click",e=>{if(!$("ctx").contains(e.target))closeMenu()});addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});addEventListener("scroll",closeMenu,true);
