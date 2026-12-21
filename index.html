@@ -65,14 +65,15 @@ input,select,textarea{min-height:44px;border:1.5px solid var(--line);border-radi
 
 <style>
 #app header{border-bottom:1px solid var(--line)}
-#app header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:10px}
-#app .brand{font-size:26px;font-weight:700;margin-right:auto;color:var(--pop)}
+#app header .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:18px}
+#app .brand{font-size:clamp(30px,4vw,38px);font-weight:700;margin-right:auto;color:var(--pop)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
-.tabs button{border-color:var(--line)}
+.tabs button{border-color:var(--line);min-height:50px;padding:0 22px;font-size:17px}
+#roleSel{min-height:50px;font-size:17px}
 .tabs button[aria-selected=true]{background:var(--pop);color:#fff;border-color:var(--pop)}
-.meter{font-size:14px;padding:6px 12px;border-radius:999px;background:var(--tint);color:var(--tintink);font-weight:600}
+.meter{font-size:16px;padding:9px 16px;border-radius:999px;background:var(--tint);color:var(--tintink);font-weight:600}
 .meter.g{background:#d9f5e3;color:#0a6436}.meter.y{background:#fff1b8;color:#6e4f00}.meter.r{background:#ffe0de;color:#a8231b}
-main{padding-block:24px 48px}
+main{padding-block:28px 48px}#app main.wrap{padding-top:28px}
 </style>
 <div id="app" class="hide">
 <header><div class="wrap">
@@ -216,7 +217,7 @@ main{padding-block:24px 48px}
 .sbox{border:1.5px solid var(--line);border-radius:18px;padding:20px;display:grid;gap:10px;align-content:start}
 .sbox h3{font-size:22px}
 .pic{border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-weight:700;background:var(--pop) center/cover no-repeat;flex:none;padding:0;border:0}
-.pic.sm{width:40px;height:40px;min-height:40px;font-size:15px;cursor:pointer}
+.pic.sm{width:50px;height:50px;min-height:50px;font-size:18px;cursor:pointer}
 .pic.md{width:64px;height:64px;font-size:22px;border:3px solid #fff}
 .pic.lg{width:104px;height:104px;font-size:36px}
 .vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
