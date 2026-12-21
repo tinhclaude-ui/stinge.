@@ -45,13 +45,13 @@ input,select,textarea{min-height:44px;border:1.5px solid var(--line);border-radi
 <section id="gate">
   <div class="l">
     <h1>Stinge</h1>
-    <p style="font-size:19px;max-width:30ch;margin:0">Meet the founders and investors worth a coffee. Ten likes a week, invite-only, and a coffee chat only after a real conversation.</p>
+    <p style="font-size:19px;max-width:30ch;margin:0">Welcome! Stinge is where founders and investors meet for real conversations, and the best ones end over coffee.</p>
   </div>
   <form class="r" id="gateForm">
-    <h2 style="font-size:28px">Join with an invite</h2>
+    <h2 style="font-size:28px">Got an invite? Come on in!</h2>
     <label for="code">Invite code</label>
     <input id="code" autocomplete="off" placeholder="DEMO-BOS">
-    <p class="small" style="margin:0">This is a demo. Use the code DEMO-BOS.</p>
+    <p class="small" style="margin:0">Just trying it out? Use the code DEMO-BOS.</p>
     <div class="roles">
       <label><input type="radio" name="role" id="rf" value="founder" checked>I'm a founder</label>
       <label><input type="radio" name="role" id="ri" value="investor">I'm an investor</label>
@@ -59,7 +59,7 @@ input,select,textarea{min-height:44px;border:1.5px solid var(--line);border-radi
     <label id="accWrap" class="hide small" style="color:var(--ink)"><input type="checkbox" id="acc" style="width:auto;min-height:0;margin-right:8px">I confirm I am an accredited investor (self-reported, not verified in this demo)</label>
     <label class="small" style="color:var(--ink)"><input type="checkbox" id="tos" style="width:auto;min-height:0;margin-right:8px">I agree to the <button type="button" class="link" data-terms>Terms of Service</button>, including not falsifying any information.</label>
     <p id="gateErr" class="small" style="color:#c0392b;margin:0"></p>
-    <button class="solid" type="submit">Enter Stinge</button>
+    <button class="solid" type="submit">Let's go!</button>
   </form>
 </section>
 
@@ -172,7 +172,7 @@ main{padding-block:28px 48px}#app main.wrap{padding-top:28px}
 </style>
 <div id="ctx" class="hide" role="menu"></div>
 <section id="matches" role="tabpanel" class="hide">
-  <div><div class="mlist" id="mlist"></div><p class="small">Right-click a match (or press and hold on a phone) to pin it to the top.</p></div>
+  <div><div class="mlist" id="mlist"></div><p class="small">Tip: right-click a match (or press and hold on a phone) to pin it to the top!</p></div>
   <div class="chat" id="chat"></div>
 </section>
 
@@ -191,10 +191,10 @@ main{padding-block:28px 48px}#app main.wrap{padding-top:28px}
 .steps li::before{counter-increment:s;content:counter(s);width:clamp(52px,7vw,80px);height:clamp(52px,7vw,80px);border-radius:50%;background:linear-gradient(140deg,var(--pop) 35%,var(--pop2));color:#fff;display:grid;place-items:center;font-weight:700;font-family:"Space Grotesk",sans-serif;font-size:clamp(24px,3vw,36px)}
 </style>
 <section id="invites" role="tabpanel" class="hide">
-  <h2 style="font-size:36px">Your invites</h2>
-  <p style="margin:0">Each member gets 3 invites. Founders can invite founders or investors, and investors can do the same. The person you invite is tied to you, so invite people you'd vouch for.</p>
+  <h2 style="font-size:36px">Invite people you believe in</h2>
+  <p style="margin:0">You get 3 invites to share with founders or investors. Every invite is tied to you, so pick people you'd happily vouch for!</p>
   <div class="codes" id="codes"></div>
-  <p class="small">In this demo, codes are made up and nothing is sent. "Copy" puts the code on your clipboard.</p>
+  <p class="small">These codes are made up for the demo, and nothing gets sent. Hit Copy to grab one.</p>
 </section>
 
 <section id="about" role="tabpanel" class="hide">
@@ -244,7 +244,7 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
 </style>
 <section id="settings" role="tabpanel" class="hide">
   <h2 style="font-size:36px">Settings</h2>
-  <p class="small" style="margin:-10px 0 0">Everything here is imaginary demo data, saved only in this browser. Your password is never saved.</p>
+  <p class="small" style="margin:-10px 0 0">Make Stinge yours! Everything here is demo data saved only in this browser, and your password is never saved.</p>
   <div class="sgrid">
     <form class="sbox" id="acctForm" novalidate>
       <h3>Account</h3>
@@ -273,8 +273,8 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
           <button type="button" id="picDel">Remove photo</button>
         </div>
       </div>
-      <p class="small" style="margin:0">JPG, PNG or WebP, up to 5 MB. We crop it to a circle. Use a real photo of yourself or your company's logo, never someone else's.</p>
-      <p style="margin:4px 0 0;font-weight:600">No photo? Pick a color for your initials</p>
+      <p class="small" style="margin:0">Show your best side! JPG, PNG or WebP, up to 5 MB, cropped to a circle. Use a real photo of yourself or your company's logo, never someone else's.</p>
+      <p style="margin:4px 0 0;font-weight:600">No photo? No problem. Pick a color for your initials.</p>
       <div class="swatch" id="picColors" role="radiogroup" aria-label="Initials color"></div>
       <p id="picMsg" aria-live="polite"></p>
     </div>
@@ -285,7 +285,7 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
       <label class="chk"><input type="checkbox" id="nMatch">New matches</label>
       <label class="chk"><input type="checkbox" id="nMsg">New messages</label>
       <label class="chk"><input type="checkbox" id="nCoffee">Coffee chat reminders</label>
-      <p class="small" style="margin:0">The demo doesn't send notifications. These switches only show how the setting would work.</p>
+      <p class="small" style="margin:0">Heads up: the demo doesn't send notifications. These switches just show how it would work.</p>
     </div>
     <form class="sbox wide" id="profForm" novalidate>
       <h3 id="pfTitle">Edit your profile</h3>
@@ -293,7 +293,7 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
       <div class="pgrid" id="pfFields"></div>
       <button class="solid" type="submit" style="justify-self:start">Save profile</button>
       <p id="pfMsg" aria-live="polite"></p>
-      <h3 style="font-size:17px;font-family:Inter,sans-serif">Preview: how others see you</h3>
+      <h3 style="font-size:17px;font-family:Inter,sans-serif">Sneak peek: how others see you</h3>
       <div class="prev" id="pfPrev"></div>
     </form>
     <div class="sbox">
@@ -304,7 +304,7 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
     <div class="sbox">
       <h3>Session</h3>
       <button type="button" id="signOut" style="justify-self:start">Sign out</button>
-      <p class="small" style="margin:0">Signing out keeps your demo data. "Reset the demo" on How it works clears everything.</p>
+      <p class="small" style="margin:0">Leaving so soon? Signing out keeps your demo data. "Reset the demo" on How it works clears everything.</p>
     </div>
   </div>
 </section>
@@ -418,7 +418,7 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
 
 <div id="overlay" class="hide" role="dialog" aria-modal="true" aria-labelledby="ovT">
   <div class="box">
-    <h2 id="ovT">It's a match</h2>
+    <h2 id="ovT">It's a match!</h2>
     <p id="ovP" style="margin:0"></p>
     <button class="solid" id="ovGo" type="button" style="background:#fff;color:#047f86">Send a message</button>
     <button id="ovKeep" type="button" style="background:transparent">Keep browsing</button>
@@ -571,7 +571,7 @@ function act(p,a){
   S.last={a,id:p.id};
   if(a==="like"&&p.likes){
     S.matches.push({id:p.id,role:S.role,msgs:[],coffee:null});
-    $("ovP").textContent="You and "+p.name+" both liked each other. Start with a real question.";
+    $("ovP").textContent="You and "+p.name+" both liked each other! Break the ice with a real question.";
     $("overlay").classList.remove("hide");
     $("ovGo").onclick=()=>{$("overlay").classList.add("hide");S.open=p.id;setTab("matches")};
     $("ovGo").focus();
@@ -587,7 +587,7 @@ function renderMatches(){
   const mine=S.matches.filter(m=>m.role===S.role).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
   if(!mine.length){
     $("mlist").innerHTML="";
-    $("chat").innerHTML=`<h2 style="font-size:28px">No matches yet</h2><p style="margin:0">When you and someone else both click Like, they show up here.</p><button type="button" class="solid" id="goD" style="justify-self:start">Go to Discover</button>`;
+    $("chat").innerHTML=`<h2 style="font-size:28px">No matches yet, but hang tight!</h2><p style="margin:0">When you and someone both hit Like, they'll show up right here.</p><button type="button" class="solid" id="goD" style="justify-self:start">Go to Discover</button>`;
     $("goD").onclick=()=>setTab("discover");return;
   }
   if(!mine.find(m=>m.id===S.open))S.open=mine[0].id;
@@ -598,15 +598,15 @@ function renderMatches(){
   const unlocked=c.me>=NEED&&c.them>=NEED;
   let coffee;
   if(m.coffee){
-    coffee=`<div class="coffee ok"><b>Coffee chat requested</b><span>${esc(m.coffee.where)} · ${esc(m.coffee.when)}</span><span class="small" style="color:#fff">Waiting for ${esc(p.name)} to confirm. Meet in a public place, tell a friend where you're going, and never send money or documents before meeting. (Demo: nothing is sent.)</span><button type="button" id="cancelC" style="justify-self:start;border-color:#fff;background:transparent;color:#fff">Cancel request</button></div>`;
+    coffee=`<div class="coffee ok"><b>Coffee chat requested!</b><span>${esc(m.coffee.where)} · ${esc(m.coffee.when)}</span><span class="small" style="color:#fff">Now we wait for ${esc(p.name)} to say yes. When you meet, pick a public place, tell a friend where you're going, and never send money or documents. (In the demo, nothing is actually sent.)</span><button type="button" id="cancelC" style="justify-self:start;border-color:#fff;background:transparent;color:#fff">Cancel request</button></div>`;
   }else if(unlocked){
-    coffee=`<form class="coffee" id="cForm"><b>Coffee chat unlocked</b><label for="cWhere">Where</label><select id="cWhere"><option>A public café</option><option>A coworking space lobby</option><option>Video call</option></select><label for="cWhen">When</label><input id="cWhen" type="datetime-local" required><button class="mint" type="submit">Request coffee chat</button></form>`;
+    coffee=`<form class="coffee" id="cForm"><b>Coffee chat unlocked!</b><label for="cWhere">Where</label><select id="cWhere"><option>A public café</option><option>A coworking space lobby</option><option>Video call</option></select><label for="cWhen">When</label><input id="cWhen" type="datetime-local" required><button class="mint" type="submit">Request coffee chat</button></form>`;
   }else{
-    coffee=`<div class="coffee"><b>Coffee chat locked</b><span class="small">Unlocks when each of you has sent ${NEED} messages of ${MINLEN}+ characters. You: ${Math.min(c.me,NEED)}/${NEED} · ${esc(p.name)}: ${Math.min(c.them,NEED)}/${NEED}</span><div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div>`;
+    coffee=`<div class="coffee"><b>Coffee chat: almost there!</b><span class="small">Keep the conversation going. It unlocks once you've each sent ${NEED} messages of ${MINLEN}+ characters. You: ${Math.min(c.me,NEED)}/${NEED} · ${esc(p.name)}: ${Math.min(c.them,NEED)}/${NEED}</span><div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div>`;
   }
   $("chat").innerHTML=`<h2 style="font-size:28px">${esc(p.name)}</h2>
    <details class="mprof" open><summary>${m.role==="founder"?esc(p.kind)+" profile":"Startup profile"}</summary><div class="mpb">${m.role==="investor"?`<p style="margin:0">${esc(p.line)}</p>`:""}${detail(p,m.role)}</div></details>
-   <div class="msgs" id="msgs">${m.msgs.length?m.msgs.map(x=>`<div class="msg${x.me?" me":""}">${esc(x.t)}</div>`).join(""):'<p class="small" style="margin:0">Say hello with a specific question. Short messages like "hey" don\'t count toward unlocking coffee.</p>'}</div>
+   <div class="msgs" id="msgs">${m.msgs.length?m.msgs.map(x=>`<div class="msg${x.me?" me":""}">${esc(x.t)}</div>`).join(""):'<p class="small" style="margin:0">Say hello with a real question! Quick ones like "hey" don\'t count toward unlocking coffee.</p>'}</div>
    <form class="send" id="sForm"><label for="sText" class="hide">Message</label><input id="sText" placeholder="Write a message" autocomplete="off"><button class="solid" type="submit">Send</button></form>
    <p class="small" style="margin:-6px 0 0">Replies from sample profiles are written by the demo.</p>
    ${coffee}`;
@@ -676,7 +676,7 @@ function loadPic(file){
   img.onload=()=>{const z=256,c=document.createElement("canvas");c.width=c.height=z;
     const m=Math.min(img.naturalWidth,img.naturalHeight);
     c.getContext("2d").drawImage(img,(img.naturalWidth-m)/2,(img.naturalHeight-m)/2,m,m,0,0,z,z);
-    URL.revokeObjectURL(url);S.pic.data=c.toDataURL("image/jpeg",0.85);save();renderPic();renderPrev();say("picMsg",1,"Photo updated.")};
+    URL.revokeObjectURL(url);S.pic.data=c.toDataURL("image/jpeg",0.85);save();renderPic();renderPrev();say("picMsg",1,"Looking good! Photo updated.")};
   img.onerror=()=>{URL.revokeObjectURL(url);say("picMsg",0,"That file couldn't be read as an image.")};
   img.src=url;
 }
@@ -712,8 +712,8 @@ function renderSettings(){
 function applyDark(){document.documentElement.classList.toggle("dark",!!S.dark)}
 
 const INFO={
- tips:["Safe Coffee Chat Tips",`<ul><li>Meet in a public place, like a busy café, or start with a video call.</li><li>Tell a friend where you're going and when.</li><li>Check the person is real first: look them up and ask for a company email or LinkedIn.</li><li>Never send money, passwords, ID or bank details, before or after a meeting.</li><li>You can leave at any time. Trust your gut.</li><li>Report anyone who breaks the Terms of Service.</li></ul>`],
- faq:["FAQ",`<h3>Who can join?</h3><p>Anyone 18 or older with an invite code from a current member.</p><h3>How many likes do I get?</h3><p>10 a week. They reset every Monday.</p><h3>When does a coffee chat unlock?</h3><p>After each of you sends at least 3 messages of 20 or more characters.</p><h3>Does Stinge handle investments?</h3><p>No. Stinge only makes introductions. It doesn't sell securities, hold money or take a fee from any deal.</p><h3>Does it cost anything?</h3><p>The demo is free. Pricing for a real version hasn't been decided.</p>`],
+ tips:["Safe Coffee Chat Tips",`<ul><li>Meet somewhere public, like a busy café, or start with a video call.</li><li>Tell a friend where you're going and when.</li><li>Check the person is real first: look them up and ask for a company email or LinkedIn.</li><li>Never send money, passwords, ID or bank details, before or after a meeting.</li><li>You can leave anytime. Always trust your gut.</li><li>Report anyone who breaks the Terms of Service.</li></ul>`],
+ faq:["FAQ",`<h3>Who can join?</h3><p>Anyone 18 or older with an invite from a current member. Someone has to vouch for you!</p><h3>How many likes do I get?</h3><p>10 a week, refreshed every Monday. Choose wisely!</p><h3>When does a coffee chat unlock?</h3><p>Once you've each sent at least 3 messages of 20 or more characters. Real conversation first, then coffee!</p><h3>Does Stinge handle investments?</h3><p>No. Stinge only makes introductions. It doesn't sell securities, hold money or take a fee from any deal.</p><h3>Does it cost anything?</h3><p>The demo is free! Pricing for a real version hasn't been decided yet.</p>`],
  trust:["Trust & Safety",`<p>Stinge only works if people can trust each other. That means:</p><ul><li><b>No false information.</b> Fake identities, made-up traction and false accredited-investor claims break the Terms of Service.</li><li><b>Invite-only.</b> Every member is vouched for by someone already on Stinge.</li><li><b>Talk before meeting.</b> Coffee chats unlock only after a real conversation.</li><li><b>Report and block.</b> A real version would let you report or block anyone, and review every report.</li></ul><p class="small">Some of these, like reporting and identity checks, are planned and aren't in the demo yet.</p>`],
  privacy:["Privacy",`<p>This is a demo, so here's exactly what happens to your data:</p><ul><li>Everything you enter is saved only in this browser, on this device. Nothing is sent to a server.</li><li>Your password is never saved, not even in the browser.</li><li>"Reset the demo" on How it works deletes everything.</li></ul><p class="small">A real version of Stinge would need a full privacy policy, reviewed by a lawyer, before anyone signs up.</p>`],
  invest:["Not Investment Advice",`<p>Stinge helps founders and investors meet. Nothing on Stinge is an offer to sell or buy securities, or investment, legal or tax advice.</p><p>Profiles are written by members and aren't checked by Stinge in this demo. Do your own research and talk to your own advisers before investing.</p>`]
@@ -722,21 +722,21 @@ function openInfo(k){const [t,b]=INFO[k];$("iT").textContent=t;$("iB").innerHTML
 function openTerms(){$("terms").classList.remove("hide");$("tClose").focus()}
 function bindSettings(){
   $("picFile").onchange=e=>{loadPic(e.target.files[0]);e.target.value=""};
-  $("picDel").onclick=()=>{S.pic.data="";save();renderPic();renderPrev();say("picMsg",1,"Photo removed. Your initials show instead.")};
+  $("picDel").onclick=()=>{S.pic.data="";save();renderPic();renderPrev();say("picMsg",1,"Photo removed. Your initials are back.")};
   $("meAv").onclick=()=>setTab("settings");
   $("acctForm").onsubmit=e=>{e.preventDefault();
     const u=$("aUser").value.trim(),em=$("aEmail").value.trim(),ph=$("aPhone").value.trim(),d=ph.replace(/\D/g,"");
     if(!/^[A-Za-z0-9_.]{3,20}$/.test(u))return say("aMsg",0,"Username needs 3 to 20 letters, numbers, dots or underscores.");
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return say("aMsg",0,"Enter a valid email address.");
     if(d.length<10||d.length>15)return say("aMsg",0,"Enter a phone number with 10 to 15 digits.");
-    S.acct.user=u;S.acct.email=em;S.acct.phone=ph;save();say("aMsg",1,"Account saved.")};
+    S.acct.user=u;S.acct.email=em;S.acct.phone=ph;save();say("aMsg",1,"Saved! You're all set.")};
   $("pwShow").onchange=()=>["pw1","pw2"].forEach(i=>$(i).type=$("pwShow").checked?"text":"password");
   $("pwForm").onsubmit=e=>{e.preventDefault();
     const a=$("pw1").value,b=$("pw2").value;
     if(a.length<8||!/\d/.test(a))return say("pwMsg",0,"Use at least 8 characters, with at least one number.");
     if(a!==b)return say("pwMsg",0,"The two passwords don't match.");
     S.acct.pwAt=today();save();$("pw1").value=$("pw2").value="";
-    $("pwState").textContent="Password last set "+S.acct.pwAt+".";say("pwMsg",1,"Password set. (Demo: it isn't stored anywhere.)")};
+    $("pwState").textContent="Password last set "+S.acct.pwAt+".";say("pwMsg",1,"Password set! (In the demo, it isn't stored anywhere.)")};
   $("darkT").onchange=()=>{S.dark=$("darkT").checked;applyDark();save()};
   [["nMatch","match"],["nMsg","msg"],["nCoffee","coffee"]].forEach(([i,k])=>$(i).onchange=()=>{S.notif[k]=$(i).checked;save()});
   $("profForm").onsubmit=e=>{e.preventDefault();
@@ -746,7 +746,7 @@ function bindSettings(){
     if(S.role==="investor"&&(bad(m.min)||bad(m.max)))return say("pfMsg",0,"Check sizes must be between $50 and $1M.");
     if(S.role==="founder"&&m.raise!==undefined&&m.raise!==""&&(+m.raise<50||+m.raise>1e6))return say("pfMsg",0,"The raise must be between $50 and $1M.");
     if(S.role==="investor"&&+m.min&&+m.max&&+m.min>+m.max)return say("pfMsg",0,"Your smallest check can't be bigger than your largest.");
-    save();say("pfMsg",1,"Profile saved. Remember: everything on it must be true.")};
+    save();say("pfMsg",1,"Profile saved! Just remember: everything on it has to be true.")};
   $("signOut").onclick=()=>{S.joined=false;save();$("app").classList.add("hide");$("gate").classList.remove("hide");$("code").value=""};
   document.addEventListener("click",e=>{if(e.target.closest("[data-terms]"))openTerms();const i=e.target.closest("[data-info]");if(i)openInfo(i.dataset.info);const g=e.target.closest("[data-go]");if(g){setTab(g.dataset.go);scrollTo({top:0,behavior:"smooth"})}});
   $("iClose").onclick=()=>$("info").classList.add("hide");
@@ -779,9 +779,9 @@ function start(d){
   $("gateForm").onsubmit=e=>{e.preventDefault();
     const code=$("code").value.trim().toUpperCase();
     const role=$("ri").checked?"investor":"founder";
-    if(code!=="DEMO-BOS"){$("gateErr").textContent="That code isn't valid. For this demo, use DEMO-BOS.";return}
-    if(!$("tos").checked){$("gateErr").textContent="Please agree to the Terms of Service to join.";return}
-    if(role==="investor"&&!$("acc").checked){$("gateErr").textContent="Investors need to confirm accredited status to join.";return}
+    if(code!=="DEMO-BOS"){$("gateErr").textContent="Hmm, that code didn't work. For the demo, try DEMO-BOS.";return}
+    if(!$("tos").checked){$("gateErr").textContent="One more thing! Please agree to the Terms of Service to join.";return}
+    if(role==="investor"&&!$("acc").checked){$("gateErr").textContent="Investors need to confirm they're accredited before joining.";return}
     S.joined=true;S.role=role;S.acc=role==="investor";if(!S.tosAt)S.tosAt=today();save();showApp()};
   bindSettings();applyDark();
   $("roleSel").onchange=()=>{S.role=$("roleSel").value;S.f={kind:[],sector:[],num:"All"};S.last=null;save();fillFilters();renderMeter();setTab(S.tab)};
