@@ -8,7 +8,7 @@ Single HTML file, sample profiles, likes, matches, chat, coffee unlock and invit
 - Match them yourself with a Google Form, and run 10 coffee chats.
 - Measure: How many matches turn into a conversation? How many conversations turn into a coffee chat? Would people pay?
 
-## Phase 2: real MVP
+## Phase 2: real MVP (in progress: database, security rules and API done; see BACKEND.md)
 - Accounts with email login, using a company-domain email for founders.
 - A database for profiles, likes, matches and messages.
 - Real invite codes tied to the person who invited.

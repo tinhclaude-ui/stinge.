@@ -41,6 +41,7 @@ Every profile is a fictional sample. Progress is saved in your browser's localSt
 
 - [docs/RISKS.md](docs/RISKS.md): flaws, legal risks and open questions. Read this before building further.
 - [docs/ROADMAP.md](docs/ROADMAP.md): proposed phases after this demo.
+- [docs/BACKEND.md](docs/BACKEND.md): the phase 2 backend (Supabase). Covers what's built, how it was tested and how to set it up.
 
 ## Not legal advice
 
