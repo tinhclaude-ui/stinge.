@@ -582,7 +582,7 @@ function renderSettings(){
   $("tosState").textContent=S.tosAt?"You agreed to the Terms of Service on "+S.tosAt+".":"You haven't agreed to the Terms of Service yet.";
   const r=S.role,m=S.me[r];
   $("pfTitle").textContent=r==="founder"?"Edit your startup profile":"Edit your investor profile";
-  $("pfNote").textContent="This is the "+(r==="founder"?"founder":"investor")+" profile. Switch \"Founder view\" / \"Investor view\" at the top to edit the other one.";
+  $("pfNote").textContent="Switch views at the top if you're "+(r==="founder"?"an investor":"a founder")+".";
   $("pfFields").innerHTML=PF[r].map(([k,l,t,w,req])=>{
     const id="pf_"+k,v=esc(m[k]??"");
     let f;
