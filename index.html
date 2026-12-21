@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stinge demo</title>
+<meta name="claude:search" content="A clickable phase 1 demo of Stinge, an invite-only matching app for startup founders and investors, like Hinge for fundraising. You pick a side, browse one profile at a time, click Like or Pass, see a match's full profile, pin matches with a right-click, chat with matches and unlock a coffee chat after a real conversation. A white page with vibrant teal blue-green highlights, all profiles are fictional samples.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#0b1a1c;--mute:#4f6567;--line:#cdecee;--pop:#047f86;--pop2:#14c2c2;--tint:#ddf6f6;--tintink:#03595e;--card:#fff}
+:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:var(--bg);cursor:pointer}
+button.solid{background:var(--pop);color:#fff;border-color:var(--pop)}
+button.mint{background:var(--pop);color:#fff;border-color:var(--pop)}
+button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid #ff9f1c;outline-offset:2px}
+input,select,textarea{min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+.small{font-size:13px;color:var(--mute)}
+.chip{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);margin:0 6px 6px 0}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#gate{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#gate .l{background:linear-gradient(140deg,var(--pop) 30%,var(--pop2));color:#fff;padding:48px max(16px,5vw);display:flex;flex-direction:column;justify-content:center;gap:18px}
+#gate .l h1{font-size:clamp(40px,7vw,72px)}
+#gate .r{padding:48px max(16px,5vw);display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:560px}
+#gate .roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#gate .roles label{border:1.5px solid var(--line);border-radius:14px;padding:12px;cursor:pointer}
+#gate .roles input{width:auto;min-height:0;margin-right:6px}
+@media(max-width:760px){#gate{grid-template-columns:1fr}#gate .l{padding-block:36px}}
+</style>
+<section id="gate">
+  <div class="l">
+    <h1>Stinge</h1>
+    <p style="font-size:19px;max-width:30ch;margin:0">Meet the founders and investors worth a coffee. Ten likes a week, invite-only, and a coffee chat only after a real conversation.</p>
+  </div>
+  <form class="r" id="gateForm">
+    <h2 style="font-size:28px">Join with an invite</h2>
+    <label for="code">Invite code</label>
+    <input id="code" autocomplete="off" placeholder="DEMO-BOS">
+    <p class="small" style="margin:0">This is a demo. Use the code DEMO-BOS.</p>
+    <div class="roles">
+      <label><input type="radio" name="role" id="rf" value="founder" checked>I'm a founder</label>
+      <label><input type="radio" name="role" id="ri" value="investor">I'm an investor</label>
+    </div>
+    <label id="accWrap" class="hide small" style="color:var(--ink)"><input type="checkbox" id="acc" style="width:auto;min-height:0;margin-right:8px">I confirm I am an accredited investor (self-reported, not verified in this demo)</label>
+    <p id="gateErr" class="small" style="color:#c0392b;margin:0"></p>
+    <button class="solid" type="submit">Enter Stinge</button>
+  </form>
+</section>
+
+<style>
+#app header{border-bottom:1px solid var(--line)}
+#app header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:10px}
+#app .brand{font-size:26px;font-weight:700;margin-right:auto;color:var(--pop)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border-color:var(--line)}
+.tabs button[aria-selected=true]{background:var(--pop);color:#fff;border-color:var(--pop)}
+.meter{font-size:14px;padding:6px 12px;border-radius:999px;background:var(--tint);color:var(--tintink);font-weight:600}
+.meter.g{background:#d9f5e3;color:#0a6436}.meter.y{background:#fff1b8;color:#6e4f00}.meter.r{background:#ffe0de;color:#a8231b}
+main{padding-block:24px 48px}
+</style>
+<div id="app" class="hide">
+<header><div class="wrap">
+  <span class="brand">Stinge</span>
+  <span class="meter" id="meter"></span>
+  <select id="roleSel" aria-label="Viewing as" style="width:auto">
+    <option value="founder">Founder view</option>
+    <option value="investor">Investor view</option>
+  </select>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-t="discover" aria-selected="true">Discover</button>
+    <button role="tab" data-t="matches" aria-selected="false">Matches <span id="mCount"></span></button>
+    <button role="tab" data-t="invites" aria-selected="false">Invites</button>
+    <button role="tab" data-t="about" aria-selected="false">How it works</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+
+<style>
+#discover{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px}
+.profile{background:var(--card);border:1.5px solid var(--line);border-radius:24px;overflow:hidden}
+.profile .top{background:linear-gradient(140deg,var(--pop) 35%,var(--pop2));color:#fff;padding:28px}
+.profile .top h2{font-size:clamp(32px,5vw,48px)}
+.profile .top p{font-size:18px;margin:10px 0 0}
+.profile .body{padding:24px 28px;display:grid;gap:18px}
+.profile h3{font-size:15px;font-family:Inter,sans-serif;font-weight:600;color:var(--mute);margin-bottom:4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.facts div{border-top:3px solid var(--pop);padding-top:6px}
+.facts b{display:block;font-family:"Space Grotesk",sans-serif;font-size:22px}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.team div{display:flex;gap:10px;align-items:center}
+.av{width:42px;height:42px;border-radius:50%;background:var(--pop);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.acts{display:flex;gap:12px;padding:0 28px 28px}
+.acts button{flex:1;min-height:56px;font-size:18px}
+.side{display:grid;gap:16px;align-content:start}
+.side fieldset{border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px;margin:0}
+.empty{background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:40px 28px;display:grid;gap:12px;justify-items:start}
+@media(max-width:820px){#discover{grid-template-columns:1fr}}
+</style>
+<section id="discover" role="tabpanel">
+  <div id="deck"></div>
+  <aside class="side">
+    <fieldset>
+      <legend id="fLegend">Filter investors</legend>
+      <label for="fKind" id="fKindL">Investor type</label>
+      <select id="fKind"></select>
+      <label for="fSector">Sector</label>
+      <select id="fSector"></select>
+      <label for="fNum" id="fNumL">They can write a check of at least</label>
+      <select id="fNum"></select>
+      <button id="clearF" type="button">Clear filters</button>
+    </fieldset>
+    <p class="small" id="poolNote"></p>
+    <p class="small">All profiles here are fictional samples made for this demo. In the demo, some sample profiles are set to like you back so you can see a match.</p>
+  </aside>
+</section>
+
+<style>
+#matches{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:24px}
+.mlist{display:grid;gap:8px;align-content:start}
+.mlist button{border-radius:16px;border-color:var(--line);text-align:left;padding:12px 14px;display:flex;gap:12px;align-items:center;min-height:64px}
+.mlist button[aria-current=true]{border-color:var(--ink);background:var(--card)}
+.chat{background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:20px;display:grid;gap:14px;align-content:start}
+.msgs{display:grid;gap:8px;max-height:360px;overflow:auto;padding:4px}
+.msg{max-width:80%;padding:10px 14px;border-radius:18px;background:var(--bg);border:1px solid var(--line)}
+.msg.me{justify-self:end;background:var(--pop);color:#fff;border-color:var(--pop)}
+.prog{height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--pop)}
+.send{display:flex;gap:8px}
+.coffee{border:2px solid var(--pop);border-radius:18px;padding:16px;display:grid;gap:10px}
+.coffee.ok{background:var(--pop);color:#fff;border-color:var(--pop)}
+@media(max-width:820px){#matches{grid-template-columns:1fr}}
+</style>
+<style>
+.mprof{border:1.5px solid var(--line);border-radius:16px;padding:12px 16px;display:grid;gap:14px}
+.mprof[open]{padding-bottom:16px}
+.mpb{display:grid;gap:16px;margin-top:12px}
+.mprof summary{cursor:pointer;font-weight:600;min-height:28px}
+.mprof h3{font-size:15px;font-family:Inter,sans-serif;font-weight:600;color:var(--mute);margin-bottom:4px}
+.pin{color:var(--pop);font-weight:600}
+#ctx{position:fixed;z-index:6;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:6px;display:grid;box-shadow:0 8px 24px rgba(0,0,0,.14);min-width:170px}
+#ctx button{border:0;border-radius:10px;text-align:left}
+#ctx button:hover{background:var(--tint)}
+</style>
+<div id="ctx" class="hide" role="menu"></div>
+<section id="matches" role="tabpanel" class="hide">
+  <div><div class="mlist" id="mlist"></div><p class="small">Right-click a match (or press and hold on a phone) to pin it to the top.</p></div>
+  <div class="chat" id="chat"></div>
+</section>
+
+<style>
+#invites,#about{display:grid;gap:20px;max-width:760px}
+.codes{display:grid;gap:10px}
+.codes div{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px}
+.codes code{font-size:20px;font-family:"Space Grotesk",sans-serif;font-weight:700;margin-right:auto}
+.steps{display:grid;gap:10px;padding:0;margin:0;list-style:none;counter-reset:s}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.steps li::before{counter-increment:s;content:counter(s);width:44px;height:44px;border-radius:50%;background:var(--pop);color:#fff;display:grid;place-items:center;font-weight:700}
+</style>
+<section id="invites" role="tabpanel" class="hide">
+  <h2 style="font-size:36px">Your invites</h2>
+  <p style="margin:0">Each member gets 3 invites. Founders can invite founders or investors, and investors can do the same. The person you invite is tied to you, so invite people you'd vouch for.</p>
+  <div class="codes" id="codes"></div>
+  <p class="small">In this demo, codes are made up and nothing is sent. "Copy" puts the code on your clipboard.</p>
+</section>
+
+<section id="about" role="tabpanel" class="hide">
+  <h2 style="font-size:36px">How Stinge works</h2>
+  <ol class="steps">
+    <li><div><b>Get invited.</b> You need a code from a current member to join.</div></li>
+    <li><div><b>Browse one profile at a time.</b> Founders see investors' check sizes, stages and sectors. Investors see the startup and the team behind it.</div></li>
+    <li><div><b>Like or pass.</b> You get 10 likes a week. When both sides like each other, it's a match.</div></li>
+    <li><div><b>Talk first.</b> Coffee chats unlock after each of you sends at least 3 real messages (20+ characters each).</div></li>
+    <li><div><b>Meet for coffee.</b> Pick a public place or a video call, and both people confirm.</div></li>
+  </ol>
+  <p class="small">Stinge is only for introductions. It doesn't offer, sell or recommend securities, doesn't handle money, and takes no fee tied to any investment. Investor accreditation is self-reported in this demo.</p>
+  <button id="reset" type="button" style="justify-self:start">Reset the demo</button>
+</section>
+
+</main>
+</div>
+
+<style>
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:5}
+#overlay .box{background:linear-gradient(140deg,var(--pop) 35%,var(--pop2));color:#fff;border-radius:24px;padding:32px;max-width:420px;display:grid;gap:14px;text-align:center}
+#overlay h2{font-size:44px}
+#overlay button{border-color:#fff;color:#fff}
+</style>
+<div id="overlay" class="hide" role="dialog" aria-modal="true" aria-labelledby="ovT">
+  <div class="box">
+    <h2 id="ovT">It's a match</h2>
+    <p id="ovP" style="margin:0"></p>
+    <button class="solid" id="ovGo" type="button" style="background:#fff;color:#047f86">Send a message</button>
+    <button id="ovKeep" type="button" style="background:transparent">Keep browsing</button>
+  </div>
+</div>
+
+<script>
+{
+const INVESTORS=[
+ {id:"i1",name:"Dana Whitfield",kind:"Angel",min:10e3,max:50e3,stages:["Pre-seed","Seed"],sectors:["Fintech","Consumer"],city:"Boston",bio:"Former product lead at a payments company. Writes small first checks and helps with pricing.",looks:"Founders who've talked to 50+ customers before raising.",likes:true},
+ {id:"i2",name:"Harbor Lane Ventures",kind:"Seed fund",min:250e3,max:1e6,stages:["Seed"],sectors:["Climate","Hardware"],city:"Cambridge",bio:"Small seed fund backing climate hardware teams in New England.",looks:"A working prototype and a technical cofounder.",likes:false},
+ {id:"i3",name:"Priya Raman",kind:"Angel",min:5e3,max:25e3,stages:["Pre-seed"],sectors:["Health","AI"],city:"Boston",bio:"Physician and part-time angel. Interested in tools that save clinicians time.",looks:"Clinical input on the team from day one.",likes:true},
+ {id:"i4",name:"North End Angels",kind:"Angel syndicate",min:50e3,max:300e3,stages:["Pre-seed","Seed"],sectors:["Consumer","Education"],city:"Boston",bio:"A group of 30 local angels who invest together each quarter.",looks:"Boston-area teams with early revenue.",likes:false},
+ {id:"i5",name:"Marcus Ibe",kind:"Angel",min:25e3,max:100e3,stages:["Seed"],sectors:["AI","Fintech"],city:"San Francisco",bio:"Two-time founder, one exit. Invests in developer tools and fintech infrastructure.",looks:"Fast-moving teams that ship weekly.",likes:true},
+ {id:"i6",name:"Commonwealth Micro VC",kind:"Micro VC",min:100e3,max:500e3,stages:["Pre-seed","Seed"],sectors:["Education","Health"],city:"Boston",bio:"Micro VC focused on edtech and digital health.",looks:"Clear evidence that users come back weekly.",likes:false},
+ {id:"i7",name:"Lena Ostrowski",kind:"Angel",min:10e3,max:40e3,stages:["Pre-seed"],sectors:["Climate","Consumer"],city:"Somerville",bio:"Operator at a climate startup. Likes being an early, hands-on adviser.",looks:"Mission-driven teams with a sharp first market.",likes:true},
+ {id:"i8",name:"Pier 4 Capital",kind:"Seed fund",min:500e3,max:2e6,stages:["Seed","Series A"],sectors:["AI","Fintech"],city:"Boston",bio:"Leads seed rounds in B2B software.",looks:"$10K+ in monthly revenue or strong pilots.",likes:false}
+];
+const STARTUPS=[
+ {id:"s1",name:"Tidepool Labs",line:"Water-quality sensors for small municipal systems.",stage:"Pre-seed",raise:400e3,sectors:["Climate","Hardware"],city:"Boston",team:[["Ana Lopes","CEO, environmental engineer"],["Ken Tran","CTO, embedded systems"]],traction:"3 pilot towns, prototype v2",likes:true},
+ {id:"s2",name:"Ledgerly",line:"Bookkeeping on autopilot for food trucks and street vendors.",stage:"Seed",raise:1.2e6,sectors:["Fintech","AI"],city:"Boston",team:[["Jordan Hale","CEO, former restaurant owner"],["Mei Chen","CTO, ex-fintech engineer"]],traction:"140 paying vendors",likes:true},
+ {id:"s3",name:"ShiftNote",line:"Handoff notes for nurses that take one minute instead of ten.",stage:"Pre-seed",raise:250e3,sectors:["Health","AI"],city:"Cambridge",team:[["Sam Okafor","CEO, RN for 6 years"],["Ravi Patel","CTO"]],traction:"Pilot on 2 hospital units",likes:false},
+ {id:"s4",name:"Quadline",line:"Study groups matched by course and schedule for college students.",stage:"Pre-seed",raise:150e3,sectors:["Education","Consumer"],city:"Boston",team:[["Elle Park","CEO, student founder"],["Tom Reyes","Design"],["Abe Klein","Engineering"]],traction:"1,900 sign-ups at 3 campuses",likes:true},
+ {id:"s5",name:"Gridwise Home",line:"Shifts home battery use to the cheapest hours automatically.",stage:"Seed",raise:2e6,sectors:["Climate","AI"],city:"Somerville",team:[["Nora Fitz","CEO"],["Leo Marsh","CTO, power systems PhD"]],traction:"$18K monthly revenue",likes:false},
+ {id:"s6",name:"Crumb",line:"Surplus bakery goods sold at closing time through a simple app.",stage:"Pre-seed",raise:300e3,sectors:["Consumer"],city:"Boston",team:[["Isa Moreno","CEO"],["Dev Shah","CTO"]],traction:"22 bakeries, 4,000 orders",likes:true},
+ {id:"s7",name:"Claimkit",line:"Helps small clinics catch insurance claim errors before they're sent.",stage:"Seed",raise:900e3,sectors:["Health","Fintech"],city:"Boston",team:[["Grace Liu","CEO, former billing manager"],["Omar Aziz","CTO"]],traction:"11 clinics paying",likes:false},
+ {id:"s8",name:"Tutorloop",line:"Turns a teacher's lesson plan into practice sets for each student.",stage:"Seed",raise:750e3,sectors:["Education","AI"],city:"San Francisco",team:[["Ben Ortiz","CEO, former teacher"],["Yara Haddad","ML engineer"]],traction:"60 schools on a free pilot",likes:true}
+];
+const SECTORS=["Any","AI","Climate","Consumer","Education","Fintech","Hardware","Health"];
+const KINDS=["Any","Angel","Angel syndicate","Micro VC","Seed fund"];
+const STAGES=["Any","Pre-seed","Seed","Series A"];
+const LIMIT=10, NEED=3, MINLEN=20;
+const REPLIES={
+ founder:["Thanks for the like. What are you raising for, specifically, over the next 12 months?","That's clear. What's the one number you watch most right now?","Makes sense. I'm in Boston most weeks if a coffee works later."],
+ investor:["Thanks for reaching out! What got you interested in us?","Happy to share. Our biggest open question is how fast pilots turn into paid contracts.","That's helpful. We'd be glad to meet in person if you're around."]
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const money=n=>n>=1e6?"$"+(n/1e6).toFixed(n%1e6?1:0)+"M":"$"+Math.round(n/1e3)+"K";
+const initials=n=>n.split(" ").map(w=>w[0]).slice(0,2).join("");
+const weekKey=()=>{const d=new Date();const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+const fresh=()=>({joined:false,role:"founder",acc:false,tab:"discover",used:{founder:0,investor:0},week:weekKey(),seen:{founder:[],investor:[]},last:null,matches:[],open:null,f:{kind:"Any",sector:"Any",num:"Any"},codes:null});
+let S;
+
+function save(){try{localStorage.setItem("stinge-demo",JSON.stringify(S))}catch(e){}}
+function load(d){
+  let s=d&&d.S;
+  if(!s){try{s=JSON.parse(localStorage.getItem("stinge-demo")||"null")}catch(e){s=null}}
+  S=Object.assign(fresh(),s||{});
+  if(S.week!==weekKey()){S.week=weekKey();S.used={founder:0,investor:0}}
+  if(!S.codes)S.codes=[0,1,2].map(()=>({c:"STG-"+Math.random().toString(36).slice(2,6).toUpperCase(),used:false}));
+}
+const pool=()=>S.role==="founder"?INVESTORS:STARTUPS;
+const byId=id=>INVESTORS.concat(STARTUPS).find(p=>p.id===id);
+
+function fits(p){
+  const f=S.f;
+  if(f.sector!=="Any"&&!p.sectors.includes(f.sector))return false;
+  if(S.role==="founder"){
+    if(f.kind!=="Any"&&p.kind!==f.kind)return false;
+    if(f.num!=="Any"&&p.max<+f.num)return false;
+  }else{
+    if(f.kind!=="Any"&&p.stage!==f.kind)return false;
+    if(f.num!=="Any"&&p.raise>+f.num)return false;
+  }
+  return true;
+}
+
+function fillFilters(){
+  const inv=S.role==="founder";
+  $("fLegend").textContent=inv?"Filter investors":"Filter startups";
+  $("fKindL").textContent=inv?"Investor type":"Stage";
+  $("fNumL").textContent=inv?"They can write a check of at least":"Raising no more than";
+  const opt=(a,v)=>a.map(x=>`<option value="${esc(x[0])}"${x[0]===v?" selected":""}>${esc(x[1])}</option>`).join("");
+  $("fKind").innerHTML=opt((inv?KINDS:STAGES).map(x=>[x,x]),S.f.kind);
+  $("fSector").innerHTML=opt(SECTORS.map(x=>[x,x]),S.f.sector);
+  const nums=inv?[["Any","Any amount"],["25000","$25K"],["100000","$100K"],["500000","$500K"],["1000000","$1M"]]:[["Any","Any amount"],["250000","$250K"],["500000","$500K"],["1000000","$1M"],["2000000","$2M"]];
+  $("fNum").innerHTML=opt(nums,S.f.num);
+}
+
+function renderMeter(){
+  const left=LIMIT-S.used[S.role];
+  $("meter").textContent=left+" of "+LIMIT+" likes left this week";
+  $("meter").className="meter "+(left>6?"g":left>=3?"y":"r");
+  const n=S.matches.filter(m=>m.role===S.role).length;
+  $("mCount").textContent=n?"("+n+")":"";
+}
+
+function detail(p,role){
+  let facts,body;
+  if(role==="founder"){
+    facts=[["Check size",money(p.min)+"–"+money(p.max)],["Stages",p.stages.join(", ")],["Based in",p.city]];
+    body=`<div><h3>About</h3><p style="margin:0">${esc(p.bio)}</p></div><div><h3>What they look for</h3><p style="margin:0">${esc(p.looks)}</p></div><div><h3>Sectors</h3>${p.sectors.map(s=>`<span class="chip">${esc(s)}</span>`).join("")}</div>`;
+  }else{
+    facts=[["Stage",p.stage],["Raising",money(p.raise)],["Based in",p.city]];
+    body=`<div><h3>The team</h3><div class="team">${p.team.map(t=>`<div><span class="av">${esc(initials(t[0]))}</span><span><b>${esc(t[0])}</b><br><span class="small">${esc(t[1])}</span></span></div>`).join("")}</div></div><div><h3>Traction (self-reported)</h3><p style="margin:0">${esc(p.traction)}</p></div><div><h3>Sectors</h3>${p.sectors.map(s=>`<span class="chip">${esc(s)}</span>`).join("")}</div>`;
+  }
+  return `<div class="facts">${facts.map(f=>`<div><span class="small">${esc(f[0])}</span><b>${esc(f[1])}</b></div>`).join("")}</div>${body}`;
+}
+
+function renderDeck(){
+  const list=pool().filter(p=>fits(p)&&!S.seen[S.role].includes(p.id));
+  const total=pool().filter(fits).length;
+  $("poolNote").textContent=list.length+" of "+total+" matching profiles left to see.";
+  const p=list[0];
+  const out=S.used[S.role]>=LIMIT;
+  if(!p){
+    $("deck").innerHTML=`<div class="empty"><h2 style="font-size:32px">You've seen everyone</h2><p style="margin:0">No more profiles match these filters. Try clearing them, or check back next week when new members join.</p>${S.last&&S.last.a==="pass"?'<button id="undo" type="button">Undo last pass</button>':""}</div>`;
+    bindUndo();return;
+  }
+  $("deck").innerHTML=`<article class="profile">
+   <div class="top"><span class="small" style="color:#fff">${esc(S.role==="founder"?p.kind:"Startup")}</span><h2>${esc(p.name)}</h2>${S.role==="investor"?`<p>${esc(p.line)}</p>`:""}</div>
+   <div class="body">${detail(p,S.role)}</div>
+   <div class="acts"><button id="pass" type="button">Pass</button><button id="like" class="solid" type="button"${out?" disabled":""}>Like</button></div>
+   ${out?'<p class="small" style="padding:0 28px 24px;margin:-12px 0 0">You\'ve used all 10 likes this week. You can still pass, and your likes reset on Monday.</p>':""}
+   ${S.last&&S.last.a==="pass"?'<div style="padding:0 28px 24px"><button id="undo" type="button">Undo last pass</button></div>':""}
+  </article>`;
+  $("pass").onclick=()=>act(p,"pass");
+  if(!out)$("like").onclick=()=>act(p,"like");
+  bindUndo();
+}
+function bindUndo(){const u=$("undo");if(u)u.onclick=()=>{S.seen[S.role]=S.seen[S.role].filter(x=>x!==S.last.id);S.last=null;save();renderDeck()}}
+
+function act(p,a){
+  if(a==="like"){
+    if(S.used[S.role]>=LIMIT)return;
+    S.used[S.role]++;
+  }
+  S.seen[S.role].push(p.id);
+  S.last={a,id:p.id};
+  if(a==="like"&&p.likes){
+    S.matches.push({id:p.id,role:S.role,msgs:[],coffee:null});
+    $("ovP").textContent="You and "+p.name+" both liked each other. Start with a real question.";
+    $("overlay").classList.remove("hide");
+    $("ovGo").onclick=()=>{$("overlay").classList.add("hide");S.open=p.id;setTab("matches")};
+    $("ovGo").focus();
+  }
+  save();renderMeter();renderDeck();
+}
+
+function counts(m){
+  const ok=m.msgs.filter(x=>x.t.trim().length>=MINLEN);
+  return {me:ok.filter(x=>x.me).length,them:ok.filter(x=>!x.me).length};
+}
+function renderMatches(){
+  const mine=S.matches.filter(m=>m.role===S.role).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
+  if(!mine.length){
+    $("mlist").innerHTML="";
+    $("chat").innerHTML=`<h2 style="font-size:28px">No matches yet</h2><p style="margin:0">When you and someone else both click Like, they show up here.</p><button type="button" class="solid" id="goD" style="justify-self:start">Go to Discover</button>`;
+    $("goD").onclick=()=>setTab("discover");return;
+  }
+  if(!mine.find(m=>m.id===S.open))S.open=mine[0].id;
+  $("mlist").innerHTML=mine.map(m=>{const p=byId(m.id);return `<button type="button" data-id="${p.id}" aria-current="${p.id===S.open}"><span class="av">${esc(initials(p.name))}</span><span><b>${esc(p.name)}</b><br><span class="small">${m.pinned?'<span class="pin">Pinned</span> ':""}${m.coffee?"Coffee chat set":m.msgs.length?m.msgs.length+" messages":"New match"}</span></span></button>`}).join("");
+  $("mlist").querySelectorAll("button").forEach(b=>{b.onclick=()=>{S.open=b.dataset.id;save();renderMatches()};b.oncontextmenu=e=>{e.preventDefault();openMenu(b.dataset.id,e)};let hold;b.ontouchstart=e=>{const t=e.touches[0];b._held=false;hold=setTimeout(()=>{b._held=true;openMenu(b.dataset.id,{clientX:t.clientX,clientY:t.clientY})},550)};b.ontouchmove=()=>clearTimeout(hold);b.ontouchend=e=>{clearTimeout(hold);if(b._held){e.preventDefault();b._held=false}}});
+  const m=mine.find(x=>x.id===S.open),p=byId(m.id),c=counts(m);
+  const pct=Math.round((Math.min(c.me,NEED)+Math.min(c.them,NEED))/(NEED*2)*100);
+  const unlocked=c.me>=NEED&&c.them>=NEED;
+  let coffee;
+  if(m.coffee){
+    coffee=`<div class="coffee ok"><b>Coffee chat requested</b><span>${esc(m.coffee.where)} · ${esc(m.coffee.when)}</span><span class="small" style="color:#fff">Waiting for ${esc(p.name)} to confirm. Meet in a public place, tell a friend where you're going, and never send money or documents before meeting. (Demo: nothing is sent.)</span><button type="button" id="cancelC" style="justify-self:start;border-color:#fff;background:transparent;color:#fff">Cancel request</button></div>`;
+  }else if(unlocked){
+    coffee=`<form class="coffee" id="cForm"><b>Coffee chat unlocked</b><label for="cWhere">Where</label><select id="cWhere"><option>A public café</option><option>A coworking space lobby</option><option>Video call</option></select><label for="cWhen">When</label><input id="cWhen" type="datetime-local" required><button class="mint" type="submit">Request coffee chat</button></form>`;
+  }else{
+    coffee=`<div class="coffee"><b>Coffee chat locked</b><span class="small">Unlocks when each of you has sent ${NEED} messages of ${MINLEN}+ characters. You: ${Math.min(c.me,NEED)}/${NEED} · ${esc(p.name)}: ${Math.min(c.them,NEED)}/${NEED}</span><div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div>`;
+  }
+  $("chat").innerHTML=`<h2 style="font-size:28px">${esc(p.name)}</h2>
+   <details class="mprof" open><summary>${m.role==="founder"?esc(p.kind)+" profile":"Startup profile"}</summary><div class="mpb">${m.role==="investor"?`<p style="margin:0">${esc(p.line)}</p>`:""}${detail(p,m.role)}</div></details>
+   <div class="msgs" id="msgs">${m.msgs.length?m.msgs.map(x=>`<div class="msg${x.me?" me":""}">${esc(x.t)}</div>`).join(""):'<p class="small" style="margin:0">Say hello with a specific question. Short messages like "hey" don\'t count toward unlocking coffee.</p>'}</div>
+   <form class="send" id="sForm"><label for="sText" class="hide">Message</label><input id="sText" placeholder="Write a message" autocomplete="off"><button class="solid" type="submit">Send</button></form>
+   <p class="small" style="margin:-6px 0 0">Replies from sample profiles are written by the demo.</p>
+   ${coffee}`;
+  const box=$("msgs");box.scrollTop=box.scrollHeight;
+  $("sForm").onsubmit=e=>{e.preventDefault();const t=$("sText").value.trim();if(!t)return;
+    m.msgs.push({me:true,t});
+    const theirs=m.msgs.filter(x=>!x.me).length;
+    const r=REPLIES[S.role];
+    if(t.length>=MINLEN&&theirs<r.length)m.msgs.push({me:false,t:r[theirs]});
+    save();renderMatches();renderMeter();$("sText").focus()};
+  const cf=$("cForm");
+  if(cf)cf.onsubmit=e=>{e.preventDefault();const w=$("cWhen").value;if(!w)return;const d=new Date(w);m.coffee={where:$("cWhere").value,when:d.toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})};save();renderMatches();renderMatchesList()};
+  const cc=$("cancelC");if(cc)cc.onclick=()=>{m.coffee=null;save();renderMatches()};
+}
+function openMenu(id,e){
+  const m=S.matches.find(x=>x.id===id&&x.role===S.role);if(!m)return;
+  const k=$("ctx");
+  k.innerHTML=`<button type="button" id="cxPin">${m.pinned?"Unpin":"Pin to top"}</button><button type="button" id="cxOpen">Open chat</button>`;
+  k.classList.remove("hide");
+  const w=k.offsetWidth,h=k.offsetHeight;
+  k.style.left=Math.max(8,Math.min(e.clientX,innerWidth-w-8))+"px";
+  k.style.top=Math.max(8,Math.min(e.clientY,innerHeight-h-8))+"px";
+  $("cxPin").onclick=()=>{m.pinned=!m.pinned;closeMenu();save();renderMatches()};
+  $("cxOpen").onclick=()=>{S.open=id;closeMenu();save();renderMatches()};
+  $("cxPin").focus();
+}
+function closeMenu(){$("ctx").classList.add("hide")}
+
+function renderCodes(){
+  $("codes").innerHTML=S.codes.map((c,i)=>`<div><code>${esc(c.c)}</code><span class="small">${c.used?"Marked as given":"Not given yet"}</span><button type="button" data-copy="${i}">Copy</button><button type="button" data-use="${i}">${c.used?"Undo":"Mark as given"}</button></div>`).join("");
+  $("codes").querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(S.codes[b.dataset.copy].c);b.textContent="Copied"}catch(e){b.textContent="Copy failed"}});
+  $("codes").querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>{const c=S.codes[b.dataset.use];c.used=!c.used;save();renderCodes()});
+}
+
+function setTab(t){
+  S.tab=t;save();
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
+  ["discover","matches","invites","about"].forEach(x=>$(x).classList.toggle("hide",x!==t));
+  if(t==="discover")renderDeck();
+  if(t==="matches")renderMatches();
+  if(t==="invites")renderCodes();
+}
+
+function showApp(){
+  $("gate").classList.add("hide");$("app").classList.remove("hide");
+  $("roleSel").value=S.role;fillFilters();renderMeter();setTab(S.tab||"discover");
+}
+
+function start(d){
+  load(d);
+  window.claude?.hot?.snapshot?.(()=>({S}));
+  $("rf").onchange=$("ri").onchange=()=>$("accWrap").classList.toggle("hide",!$("ri").checked);
+  $("gateForm").onsubmit=e=>{e.preventDefault();
+    const code=$("code").value.trim().toUpperCase();
+    const role=$("ri").checked?"investor":"founder";
+    if(code!=="DEMO-BOS"){$("gateErr").textContent="That code isn't valid. For this demo, use DEMO-BOS.";return}
+    if(role==="investor"&&!$("acc").checked){$("gateErr").textContent="Investors need to confirm accredited status to join.";return}
+    S.joined=true;S.role=role;S.acc=role==="investor";save();showApp()};
+  $("roleSel").onchange=()=>{S.role=$("roleSel").value;S.f={kind:"Any",sector:"Any",num:"Any"};S.last=null;save();fillFilters();renderMeter();setTab(S.tab)};
+  ["fKind","fSector","fNum"].forEach((id,i)=>$(id).onchange=()=>{S.f[["kind","sector","num"][i]]=$(id).value;S.last=null;save();renderDeck()});
+  $("clearF").onclick=()=>{S.f={kind:"Any",sector:"Any",num:"Any"};save();fillFilters();renderDeck()};
+  document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+  $("ovKeep").onclick=()=>$("overlay").classList.add("hide");
+  addEventListener("click",e=>{if(!$("ctx").contains(e.target))closeMenu()});addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});addEventListener("scroll",closeMenu,true);
+  $("reset").onclick=()=>{try{localStorage.removeItem("stinge-demo")}catch(e){}S=null;load({S:fresh()});$("app").classList.add("hide");$("gate").classList.remove("hide");$("code").value=""};
+  addEventListener("keydown",e=>{
+    if(S.tab!=="discover"||!$("overlay").classList.contains("hide")||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+    if(e.key==="ArrowLeft")$("pass")?.click();
+    if(e.key==="ArrowRight")$("like")?.click();
+  });
+  if(S.joined)showApp();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

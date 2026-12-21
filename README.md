@@ -1,2 +1,36 @@
-# stinge.-
-An app that connects startups with investors, and a bit less romantic than hinge. 
+# Stinge (start-up Hinge)
+
+Stinge is an invite-only matching app for startup founders and investors. Founders see an investor's type, check size, stages and sectors. Investors see the startup and the team behind it. Both sides like or pass, and each gets 10 likes a week. A match opens a chat, and a coffee chat unlocks only after both people have had a real conversation.
+
+This repo holds **phase 1: a clickable demo**. It isn't a working product yet. It has no backend or real accounts, and nothing gets sent to anyone.
+
+## Run the demo
+
+Open `index.html` in any browser. There's no build step and nothing to install.
+
+- Invite code: `DEMO-BOS`
+- Pick founder or investor. You can switch sides later from the header.
+- Click **Like** or **Pass**, or use the right and left arrow keys.
+- Sample profiles that are set to like you back create a match.
+- In Matches, the other person's full profile stays visible above the chat. Right-click a match (or press and hold on a phone) to pin it to the top.
+- Send at least 3 messages of 20+ characters. The demo replies for the sample profile, and once you've sent 3 messages the coffee chat unlocks.
+
+Every profile is a fictional sample. Progress is saved in your browser's localStorage. Use "Reset the demo" on the How it works tab to start over.
+
+## Phase 1 rules (as built)
+
+| Rule | Value | Where in code |
+|---|---|---|
+| Weekly likes | 10 per side, resets Monday | `LIMIT` |
+| Coffee unlock | Each person sends 3 messages of 20+ characters | `NEED`, `MINLEN` |
+| Invites | 3 codes per member | `S.codes` |
+| Investor entry | Self-reported accredited checkbox | gate form |
+
+## Docs
+
+- [docs/RISKS.md](docs/RISKS.md): flaws, legal risks and open questions. Read this before building further.
+- [docs/ROADMAP.md](docs/ROADMAP.md): proposed phases after this demo.
+
+## Not legal advice
+
+Stinge is meant only for introductions. Matching founders with investors raises US securities-law questions, covered in RISKS.md. Talk to a securities lawyer before any real launch.

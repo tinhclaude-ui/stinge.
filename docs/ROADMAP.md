@@ -1,0 +1,21 @@
+# Roadmap (proposed)
+
+## Phase 1: clickable demo (this repo)
+Single HTML file, sample profiles, likes, matches, chat, coffee unlock and invite codes.
+
+## Phase 1.5: test by hand (no code)
+- Recruit 10 Boston founders and 5 angels in person.
+- Match them yourself with a Google Form, and run 10 coffee chats.
+- Measure: How many matches turn into a conversation? How many conversations turn into a coffee chat? Would people pay?
+
+## Phase 2: real MVP
+- Accounts with email login, using a company-domain email for founders.
+- A database for profiles, likes, matches and messages.
+- Real invite codes tied to the person who invited.
+- Blocking and reporting.
+- A lawyer's review of the "introductions only" model before launch.
+
+## Phase 3: trust and scale
+- ID verification before coffee chats.
+- Smarter ranking: show founders investors whose check size and stage fit them.
+- Events in Boston where matches meet in person.
