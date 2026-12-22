@@ -24,7 +24,7 @@ def run(b, role):
     pg = b.new_page(viewport={"width": 1100, "height": 950}); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     # Count chime notes: wrap the browser's audio so the test can see sounds start.
-    pg.add_init_script("""(()=>{window.__notes=0;const A=window.AudioContext;window.AudioContext=class extends A{createOscillator(){const o=super.createOscillator();const st=o.start.bind(o);o.start=(...a)=>{window.__notes++;return st(...a)};return o}}})()""")
+    pg.add_init_script("""(()=>{window.__notes=0;const A=window.AudioContext;window.AudioContext=class extends A{createOscillator(){const o=super.createOscillator();const st=o.start.bind(o);o.start=(...a)=>{window.__notes++;return st(...a)};return o}createBufferSource(){const b=super.createBufferSource();const st=b.start.bind(b);b.start=(...a)=>{window.__sips=(window.__sips||0)+1;return st(...a)};return b}}})()""")
     pg.route("**/js/config.js", lambda r: r.fulfill(status=404, body=""))
     pg.goto(BASE); pg.wait_for_timeout(300)
     pg.fill("#code", "DEMO-BOS")
@@ -34,6 +34,7 @@ def run(b, role):
         pg.click("#like"); pg.wait_for_timeout(150)
         if pg.is_visible("#overlay"): break
     check("got a match", pg.is_visible("#overlay"))
+    check("match plays the sip sound", (pg.evaluate("window.__sips") or 0) >= 2, pg.evaluate("window.__sips"))
     pg.click("#ovGo"); pg.wait_for_timeout(200)
     t = pg.inner_text("#chat")
     check("coffee locked before chatting", "almost there" in t and not pg.is_visible("#cForm"))

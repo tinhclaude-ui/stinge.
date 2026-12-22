@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pourr demo</title>
-<meta name="claude:search" content="A clickable phase 1 demo of Pourr, an invite-only matching app for startup founders and investors, like Hinge for fundraising. You pick a side, browse one profile at a time, click Like or Pass, see a match's full profile, pin matches with a right-click, chat with matches, edit settings and your own profile, add a profile picture or pick an initials color, switch on dark mode, read the terms and unlock a coffee chat after a real conversation. A white page with vibrant teal blue-green highlights, all profiles are fictional samples.">
+<meta name="claude:search" content="A clickable phase 1 demo of Pourr, an invite-only matching app for startup founders and investors, like Hinge for fundraising. You pick a side, browse one profile at a time, click Connect or Pass, see a match's full profile, pin matches with a right-click, chat with matches, edit settings and your own profile, add a profile picture or pick an initials color, switch on dark mode, read the terms and unlock a coffee chat after a real conversation. A white page with vibrant teal blue-green highlights, all profiles are fictional samples.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -337,7 +337,7 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
       <label class="chk"><input type="checkbox" id="nMatch">New matches</label>
       <label class="chk"><input type="checkbox" id="nMsg">New messages</label>
       <label class="chk"><input type="checkbox" id="nCoffee">Coffee chat reminders</label>
-      <label class="chk"><input type="checkbox" id="nSound">Celebration sound when a coffee chat is accepted</label>
+      <label class="chk"><input type="checkbox" id="nSound">Sounds for new matches and accepted coffee chats</label>
       <p class="small" style="margin:0">Heads up: the demo doesn't send notifications. These switches just show how it would work.</p>
     </div>
     <form class="sbox wide" id="ppForm" novalidate>
@@ -693,6 +693,19 @@ function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)re
       if(p.sq)x.fillRect(-p.r,-p.r*.6,p.r*2,p.r*1.2);else{x.beginPath();x.arc(0,0,p.r*.7,0,6.28);x.fill()}x.restore()}
     if(el<2700)requestAnimationFrame(f);else c.remove()})(t0)}
 function celebrate(){chime();confetti()}
+// A match plays a little "sip": two quick slurps of filtered noise that
+// sweep upward, with a bubbly wobble, then a soft "ahh" note.
+function sip(){if(S.sound===false)return;try{primeSound();if(!AC)return;
+  const n=AC.sampleRate,buf=AC.createBuffer(1,n,n),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+  const t0=AC.currentTime+.02;
+  [[0,.26,650,1900],[.32,.38,750,2500]].forEach(([at,len,f1,f2])=>{const t=t0+at;
+    const src=AC.createBufferSource();src.buffer=buf;
+    const bp=AC.createBiquadFilter();bp.type="bandpass";bp.Q.value=6;bp.frequency.setValueAtTime(f1,t);bp.frequency.exponentialRampToValueAtTime(f2,t+len);
+    const env=AC.createGain();env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(1.6,t+.05);env.gain.setValueAtTime(1.6,t+len*.7);env.gain.exponentialRampToValueAtTime(.0001,t+len);
+    const wob=AC.createGain();wob.gain.value=.6;const lfo=AC.createOscillator(),depth=AC.createGain();lfo.frequency.value=26;depth.gain.value=.4;lfo.connect(depth);depth.connect(wob.gain);
+    src.connect(bp);bp.connect(env);env.connect(wob);wob.connect(AC.destination);src.start(t);src.stop(t+len+.05);lfo.start(t);lfo.stop(t+len+.05)});
+  const t=t0+.8,o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.setValueAtTime(392,t);o.frequency.exponentialRampToValueAtTime(330,t+.45);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+.06);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.55)}catch(e){}}
 async function liveCoffee(m){const was=m.coffee;const r=await API.coffee(m.matchId);if(r.error)return;
   setTimeout(()=>{const n=m.coffee;if(was&&was.mine&&was.status==="pending"&&n&&n.id===was.id&&n.status==="accepted"){m.justYes=true;if(!$("matches").classList.contains("hide"))renderMatches();m.justYes=false;toast("Your coffee chat was accepted! ☕");celebrate()}},0);const c=(r.data||[]).find(x=>x.status==="pending"||x.status==="accepted");m.coffee=c?{id:c.id,status:c.status,place:c.place,d:c.proposed_at,mine:c.requested_by===L.uid,where:{cafe:"A public café",coworking:"A coworking space lobby",video:"Video call"}[c.place],when:new Date(c.proposed_at).toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}:null}
 async function liveOpenChat(m){
@@ -720,7 +733,7 @@ async function liveBoot(){
 }
 function showMatch(p){
   $("ovP").textContent="You and "+p.name+" both liked each other! Break the ice with a real question.";
-  $("overlay").classList.remove("hide");
+  $("overlay").classList.remove("hide");sip();
   $("ovGo").onclick=()=>{$("overlay").classList.add("hide");S.open=p.id;setTab("matches")};
   $("ovGo").focus();
 }
@@ -810,7 +823,7 @@ function renderDeck(){
   $("deck").innerHTML=`<article class="profile">
    <div class="top"><span class="small" style="color:#fff">${esc(S.role==="founder"?p.kind:"Startup")}</span><h2>${esc(p.name)}</h2>${S.role==="investor"?`<p>${esc(p.line)}</p>`:""}</div>
    <div class="body">${detail(p,S.role)}</div>
-   <div class="acts"><button id="pass" type="button">Pass</button><button id="like" class="solid" type="button"${out?" disabled":""}>Like</button></div>
+   <div class="acts"><button id="pass" type="button">Pass</button><button id="like" class="solid" type="button"${out?" disabled":""}>Connect</button></div>
    ${out?'<p class="small" style="padding:0 28px 24px;margin:-12px 0 0">You\'ve used all 10 likes this week. You can still pass, and your likes reset Monday at midnight Pacific time.</p>':""}
    ${S.last&&S.last.a==="pass"?'<div style="padding:0 28px 24px"><button id="undo" type="button">Undo last pass</button></div>':""}
   </article>`;
@@ -821,6 +834,7 @@ function renderDeck(){
 function bindUndo(){const u=$("undo");if(u)u.onclick=()=>{S.seen[S.role]=S.seen[S.role].filter(x=>x!==S.last.id);S.last=null;save();renderDeck()}}
 
 function act(p,a){
+  if(a==="like")primeSound();
   if(LIVE){(async()=>{
     $("deck").querySelectorAll(".acts button").forEach(b=>b.disabled=true);
     const r=S.role==="founder"?await API.swipeInvestor(p.id,a):await API.swipeStartup(p.id,a);
@@ -849,7 +863,7 @@ function renderMatches(){
   const mine=S.matches.filter(m=>m.role===S.role).sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
   if(!mine.length){
     $("mlist").innerHTML="";
-    $("chat").innerHTML=`<h2 style="font-size:28px">No matches yet, but hang tight!</h2><p style="margin:0">When you and someone both hit Like, they'll show up right here.</p><button type="button" class="solid" id="goD" style="justify-self:start">Go to Discover</button>`;
+    $("chat").innerHTML=`<h2 style="font-size:28px">No matches yet, but hang tight!</h2><p style="margin:0">When you and someone both hit Connect, they'll show up right here.</p><button type="button" class="solid" id="goD" style="justify-self:start">Go to Discover</button>`;
     $("goD").onclick=()=>setTab("discover");return;
   }
   if(!mine.find(m=>m.id===S.open))S.open=mine[0].id;
@@ -1106,7 +1120,7 @@ function bindSettings(){
     $("pwState").textContent="Password last set "+S.acct.pwAt+".";say("pwMsg",1,"Password set! (In the demo, it isn't stored anywhere.)")};
   $("darkT").onchange=()=>{S.dark=$("darkT").checked;applyDark();save()};
   [["nMatch","match"],["nMsg","msg"],["nCoffee","coffee"]].forEach(([i,k])=>$(i).onchange=()=>{S.notif[k]=$(i).checked;save()});
-  $("nSound").onchange=()=>{S.sound=$("nSound").checked;save();if(S.sound)chime()};
+  $("nSound").onchange=()=>{S.sound=$("nSound").checked;save();if(S.sound)sip()};
   $("profForm").onsubmit=e=>{e.preventDefault();
     const m=S.me[S.role];
     if(!String(m.name||"").trim())return say("pfMsg",0,"Add a name before saving.");
