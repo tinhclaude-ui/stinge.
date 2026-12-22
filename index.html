@@ -29,6 +29,7 @@ input,select,textarea{min-height:44px;border:1.5px solid var(--line);border-radi
 .hide{display:none!important}
 body.live .demoOnly{display:none!important}body:not(.live) .liveOnly{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:#1a73e8;text-decoration:underline;cursor:pointer;min-height:0;width:auto}.linkbtn:disabled{color:#888;text-decoration:none;cursor:default}:root.dark .linkbtn:not(:disabled){color:#6fb1ff}
 .dt{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.dt input{width:3.2em;text-align:center;padding:10px 4px}.dt input.yr{width:4.6em}.dt input.gap{margin-left:10px}.dt i{font-style:normal;opacity:.8}.dt select{width:auto;margin-left:4px}.coffee .lbl{font-weight:600}
 </style>
 </head>
@@ -55,6 +56,7 @@ body.live .demoOnly{display:none!important}body:not(.live) .liveOnly{display:non
     <label for="sEmail">Email</label>
     <input id="sEmail" type="email" autocomplete="email" placeholder="you@example.com">
     <p id="signMsg" class="small" style="margin:0" aria-live="polite"></p>
+    <p id="resendRow" class="small hide" style="margin:0">Didn't get an email? <button type="button" id="resendBtn" class="linkbtn">Resend</button> <span id="resendWait"></span></p>
     <button class="solid" type="submit">Email me a sign-in link</button>
   </form>
   <form class="r" id="gateForm">
@@ -1136,9 +1138,20 @@ function start(d){
   window.claude?.hot?.snapshot?.(()=>({S}));
   $("rf").onchange=$("ri").onchange=()=>$("accWrap").classList.toggle("hide",!$("ri").checked);
   $("signForm").onsubmit=e=>{e.preventDefault();const em=$("sEmail").value.trim();
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){$("signMsg").textContent="Enter a valid email address.";return}
-    $("signMsg").textContent="Sending…";
-    API.signIn(em).then(r=>{$("signMsg").textContent=r.error?signErr(r.error):"Check your email! We sent a sign-in link to "+em+". Open it on this device."})};
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){$("signMsg").textContent="Enter a valid email address.";$("resendRow").classList.add("hide");return}
+    sendLink(em,false)};
+  // Sends the sign-in link. Supabase allows one email per address per minute,
+  // so Resend waits 60 seconds between tries.
+  let sentTo="",waitT=null;
+  function sendLink(em,again){
+    $("signMsg").textContent=again?"Sending a new link…":"Sending…";$("resendBtn").disabled=true;
+    API.signIn(em).then(r=>{
+      if(r.error){$("signMsg").textContent=signErr(r.error);$("resendBtn").disabled=false;if(!sentTo)return}
+      else{sentTo=em;$("signMsg").textContent=(again?"New link sent! ":"Check your email! ")+"We sent a sign-in link to "+em+". Open the newest one on this device.";}
+      $("resendRow").classList.remove("hide");
+      let left=60;clearInterval(waitT);$("resendBtn").disabled=true;$("resendWait").textContent="(in "+left+"s)";
+      waitT=setInterval(()=>{left--;if(left<=0){clearInterval(waitT);$("resendBtn").disabled=false;$("resendWait").textContent=""}else $("resendWait").textContent="(in "+left+"s)"},1000)})}
+  $("resendBtn").onclick=()=>{const em=$("sEmail").value.trim()||sentTo;if(em)sendLink(em,true)};
   $("gateForm").onsubmit=e=>{e.preventDefault();
     const code=$("code").value.trim().toUpperCase();
     const role=$("ri").checked?"investor":"founder";

@@ -22,8 +22,9 @@ def check(name, cond, detail=""):
 
 with sync_playwright() as p:
     b = p.chromium.launch()
-    def page(qs="", mock=True):
+    def page(qs="", mock=True, clock=False):
         pg = b.new_page(viewport={"width": 1100, "height": 950})
+        if clock: pg.clock.install()
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.route("**/supabase.js", lambda r: r.fulfill(status=200, content_type="text/javascript", body="window.supabase={createClient(){return {}}}"))
         if mock: pg.route("**/js/api.js", lambda r: r.fulfill(status=200, content_type="text/javascript", body=MOCK))
@@ -38,11 +39,18 @@ with sync_playwright() as p:
     check("no errors", not errs, errs)
 
     print("Signed out")
-    pg, errs = page("?signedin=0")
+    pg, errs = page("?signedin=0", clock=True)
     check("email sign-in form shows", pg.is_visible("#signForm"))
-    pg.fill("#sEmail", "nope"); pg.click("#signForm button"); check("bad email rejected", "valid email" in pg.inner_text("#signMsg"))
-    pg.fill("#sEmail", "tinh@example.com"); pg.click("#signForm button"); pg.wait_for_timeout(100)
+    pg.fill("#sEmail", "nope"); pg.click("#signForm button[type=submit]"); check("bad email rejected", "valid email" in pg.inner_text("#signMsg"))
+    pg.fill("#sEmail", "tinh@example.com"); pg.click("#signForm button[type=submit]"); pg.wait_for_timeout(100)
     check("link sent message", "Check your email" in pg.inner_text("#signMsg"))
+    check("Didn't get an email? row shows", pg.is_visible("#resendRow") and "Didn't get an email?" in pg.inner_text("#resendRow"))
+    check("Resend waits 60s first", pg.is_disabled("#resendBtn") and "60s" in pg.inner_text("#resendWait"))
+    check("Resend is blue", pg.eval_on_selector("#resendBtn", "e=>getComputedStyle(e).color") != "")
+    pg.clock.run_for(61000); pg.wait_for_timeout(50)
+    check("Resend enabled after a minute", not pg.is_disabled("#resendBtn"))
+    pg.click("#resendBtn"); pg.wait_for_timeout(100)
+    check("resend sends a new link", "New link sent" in pg.inner_text("#signMsg") and pg.is_disabled("#resendBtn"))
     check("no errors", not errs, errs)
 
     print("Signed in, no profile yet (joining)")
