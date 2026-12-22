@@ -58,7 +58,14 @@
     createStartup: async (fields) => wrap(db.from("startups").insert({ ...fields, owner_id: (await me()).id }).select().single()),
     saveStartup: (id, fields) => wrap(db.from("startups").update(fields).eq("id", id).select().single()),
     startup: (id) => wrap(db.from("startups").select("*, startup_members(member_title, profiles(id, name, title, city, bio, edu, jobs, avatar_url, invited_by))").eq("id", id).single()),
-    person: (id) => wrap(db.from("profiles").select("id, name, title, city, bio, edu, jobs, avatar_url, role, invited_by, startup_members(startups(id, name))").eq("id", id).single()),
+    person: (id) => wrap(db.from("profiles").select("id, name, title, city, bio, edu, jobs, avatar_url, role, invited_by, investor_details(*), startup_members(startups(id, name))").eq("id", id).single()),
+    // Name of whoever invited this person ("the Stinge team" if nobody).
+    inviterName: async (invitedBy) => {
+      if (!invitedBy) return "the Stinge team";
+      const r = await wrap(db.from("profiles").select("name").eq("id", invitedBy).maybeSingle());
+      return (r.data && r.data.name) || "a Stinge member";
+    },
+    email: async () => ((await me()) || {}).email || "",
 
     // ---------- Discover ----------
     discoverInvestors: (n = 20) => wrap(db.rpc("discover_investors", { max_rows: n })),
@@ -107,7 +114,9 @@
     // ---------- Admin only (the database refuses everyone else) ----------
     adminResetMyDemo: () => wrap(db.rpc("admin_reset_my_demo")),
     adminMakeInvites: (n = 5) => wrap(db.rpc("admin_make_invites", { how_many: n })),
-    adminReports: () => wrap(db.from("reports").select("*").order("created_at", { ascending: false })),
+    adminReports: () => wrap(db.from("reports").select("*, reported:profiles!reports_reported_user_fkey(name), startup:startups(name)").order("created_at", { ascending: false })),
+    // status: 'open' | 'reviewing' | 'closed'
+    adminSetReportStatus: (id, status) => wrap(db.from("reports").update({ status }).eq("id", id)),
   };
 
   window.StingeAPI = api;

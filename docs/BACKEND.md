@@ -49,7 +49,9 @@ The tests use a small stand-in for Supabase Auth (`supabase/tests/local_auth_stu
 - [x] Database tables, rules and security (`supabase/schema.sql`)
 - [x] Tests for those rules (`supabase/tests/`)
 - [x] `js/api.js`: every call the page needs (sign in, join, profiles, startups, discover, swipes, matches, chat, coffee, invites, blocking, reports, admin tools)
-- [ ] Connect `index.html` to `js/api.js`. Today the page still runs the offline demo. Once `js/config.js` exists, it should switch to real data. The offline demo stays for showing people without an account.
+- [x] Connect `index.html` to `js/api.js`. When `js/config.js` loads, the page runs on real data: email sign-in, joining with an invite, Discover, likes, matches, chat, coffee chats, unmatch and report, invites, settings, and admin reset and reports. Without `js/config.js` (or with `#demo` at the end of the address) it runs the offline demo, so it still works for showing people.
+- [x] Tests for the live page: `tests/test_live_ui.py` clicks through live mode against a fake database (`tests/mock-api.js`). 36 checks, all passing. This proves the page calls the right things; it doesn't prove the real project is set up.
+- [ ] Try it on the real project (GitHub Pages + your Supabase)
 - [ ] Profile photos (Supabase Storage)
 - [ ] Email when you get a match or a coffee request
 - [ ] Admin page: review reports, remove fake profiles

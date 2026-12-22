@@ -27,6 +27,7 @@ input,select,textarea{min-height:44px;border:1.5px solid var(--line);border-radi
 .small{font-size:13px;color:var(--mute)}
 .chip{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);margin:0 6px 6px 0}
 .hide{display:none!important}
+body.live .demoOnly{display:none!important}body:not(.live) .liveOnly{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -47,11 +48,22 @@ input,select,textarea{min-height:44px;border:1.5px solid var(--line);border-radi
     <h1>Stinge</h1>
     <p style="font-size:19px;max-width:30ch;margin:0">Welcome! Stinge is where founders and investors meet for real conversations, and the best ones end over coffee.</p>
   </div>
+  <form class="r liveOnly hide" id="signForm" novalidate>
+    <h2 style="font-size:28px">Welcome to Stinge!</h2>
+    <p style="margin:0">Enter your email and we'll send you a sign-in link. No password needed.</p>
+    <label for="sEmail">Email</label>
+    <input id="sEmail" type="email" autocomplete="email" placeholder="you@example.com">
+    <p id="signMsg" class="small" style="margin:0" aria-live="polite"></p>
+    <button class="solid" type="submit">Email me a sign-in link</button>
+  </form>
   <form class="r" id="gateForm">
     <h2 style="font-size:28px">Got an invite? Come on in!</h2>
+    <p class="small liveOnly" style="margin:0" id="joinWho"></p>
+    <label for="jName" class="liveOnly">Your name</label>
+    <input id="jName" class="liveOnly" autocomplete="name" placeholder="Your full name">
     <label for="code">Invite code</label>
     <input id="code" autocomplete="off" placeholder="DEMO-BOS">
-    <p class="small" style="margin:0">Just trying it out? Use the code DEMO-BOS.</p>
+    <p class="small demoOnly" style="margin:0">Just trying it out? Use the code DEMO-BOS.</p>
     <div class="roles">
       <label><input type="radio" name="role" id="rf" value="founder" checked>I'm a founder</label>
       <label><input type="radio" name="role" id="ri" value="investor">I'm an investor</label>
@@ -82,7 +94,7 @@ main{padding-block:28px 48px}#app main.wrap{padding-top:28px}
   <div class="brandwrap"><span class="brand">Stinge</span><span class="tag">Bringing dreams to reality</span></div>
   <button type="button" id="meAv" class="pic sm" aria-label="Your profile picture, open settings"></button>
   <span class="meter" id="meter"></span>
-  <select id="roleSel" aria-label="Viewing as" style="width:auto">
+  <select id="roleSel" class="demoOnly" aria-label="Viewing as" style="width:auto">
     <option value="founder">Founder view</option>
     <option value="investor">Investor view</option>
   </select>
@@ -160,7 +172,7 @@ body:not(.admin) .adm{display:none!important}
     <p class="small" id="poolNote"></p>
     <button type="button" id="resetProf" class="adm" style="justify-self:start">Reset profiles</button>
     <p class="small adm" id="resetNote" style="margin:-8px 0 0">Brings back every founder and investor profile, refills likes and clears matches, so you can show the demo again. Your account and settings stay.</p>
-    <p class="small">All profiles here are fictional samples made for this demo. In the demo, some sample profiles are set to like you back so you can see a match.</p>
+    <p class="small demoOnly">All profiles here are fictional samples made for this demo. In the demo, some sample profiles are set to like you back so you can see a match.</p>
   </aside>
 </section>
 
@@ -238,7 +250,7 @@ button.danger{background:#c0392b;border-color:#c0392b;color:#fff}button.danger.g
     <li><div><b>Meet for coffee.</b> After a certain amount of messages, a <strong>coffee chat opportunity will be unlocked!</strong> If both sides agree and wish to continue, then they'll schedule a <strong>face-to-face chat!</strong> <strong>Voila!</strong></div></li>
   </ol>
   <p class="small">Stinge is only for introductions. It doesn't offer, sell or recommend securities, doesn't handle money, and takes no fee tied to any investment. Investor accreditation is self-reported in this demo.</p>
-  <button id="reset" type="button" style="justify-self:start">Reset the demo</button>
+  <button id="reset" class="demoOnly" type="button" style="justify-self:start">Reset the demo</button>
 </section>
 
 
@@ -277,7 +289,8 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
   <h2 style="font-size:36px">Settings</h2>
   <p class="small" style="margin:-10px 0 0">Make Stinge yours! Everything here is demo data saved only in this browser, and your password is never saved.</p>
   <div class="sgrid">
-    <form class="sbox" id="acctForm" novalidate>
+    <div class="sbox liveOnly"><h3>Account</h3><p style="margin:0">Signed in as <b id="liveEmail"></b></p><p class="small" style="margin:0">Stinge signs you in with a link sent to your email, so there's no password to remember or leak.</p></div>
+    <form class="sbox demoOnly" id="acctForm" novalidate>
       <h3>Account</h3>
       <label for="aUser">Username</label><input id="aUser" autocomplete="off" placeholder="tinh_builds">
       <label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="off" placeholder="you@example.com">
@@ -285,7 +298,7 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
       <button class="solid" type="submit" style="justify-self:start">Save account</button>
       <p id="aMsg" aria-live="polite"></p>
     </form>
-    <form class="sbox" id="pwForm" novalidate>
+    <form class="sbox demoOnly" id="pwForm" novalidate>
       <h3>Password</h3>
       <p class="small" id="pwState" style="margin:0"></p>
       <label for="pw1">New password</label><input id="pw1" type="password" autocomplete="new-password">
@@ -388,7 +401,7 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
       <li><button type="button" data-info="privacy">Privacy</button></li>
       <li><button type="button" data-info="invest">Not Investment Advice</button></li>
     </ul></nav>
-    <div class="bot"><span>© 2026 Stinge</span><b>English (US)</b><span>A demo. All profiles are fictional.</span></div>
+    <div class="bot"><span>© 2026 Stinge</span><b>English (US)</b><span class="demoOnly">A demo. All profiles are fictional.</span></div>
   </div>
 </footer>
 </div>
@@ -487,6 +500,9 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
 <script>
 {
 const INVESTORS=[
@@ -537,10 +553,13 @@ const weekKey=()=>{let y,m,d;try{const p=new Intl.DateTimeFormat("en-US",{timeZo
 const fresh=()=>({joined:false,role:"founder",acc:false,tab:"discover",used:{founder:0,investor:0},week:weekKey(),seen:{founder:[],investor:[]},last:null,matches:[],open:null,f:{kind:[],sector:[],num:"All"},codes:null,acct:{user:"",email:"",phone:"",pwAt:""},dark:false,notif:{match:true,msg:true,coffee:true},me:{founder:{},investor:{},person:{}},tosAt:"",invBy:"the Stinge team",pic:{data:"",color:"#047f86"}});
 let S;
 
-function save(){try{localStorage.setItem("stinge-demo",JSON.stringify(S))}catch(e){}}
+const API=window.StingeAPI;
+const LIVE=!!(API&&API.enabled)&&location.hash!=="#demo";
+const KEY=LIVE?"stinge-live":"stinge-demo";
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(d){
   let s=d&&d.S;
-  if(!s){try{s=JSON.parse(localStorage.getItem("stinge-demo")||"null")}catch(e){s=null}}
+  if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){s=null}}
   S=Object.assign(fresh(),s||{});
   if(!Array.isArray(S.f.kind)||!Array.isArray(S.f.sector))S.f={kind:[],sector:[],num:"All"};
   for(const k of ["acct","notif","me","pic"])S[k]=Object.assign(fresh()[k],S[k]||{});
@@ -551,6 +570,97 @@ function load(d){
 }
 const pool=()=>S.role==="founder"?INVESTORS:STARTUPS;
 const byId=id=>INVESTORS.concat(STARTUPS).find(p=>p.id===id);
+
+
+// =====================================================================
+// LIVE MODE: when js/config.js points at Supabase, the page uses real
+// accounts and data through js/api.js. Add #demo to the address to show
+// the offline demo instead.
+// =====================================================================
+const L={uid:null,profile:null,startupId:null,left:LIMIT,subs:{},names:{}};
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.remove("hide");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add("hide"),4500)}
+async function inviter(id){if(!id)return "the Stinge team";if(!(id in L.names))L.names[id]=await API.inviterName(id);return L.names[id]}
+const upsert=(arr,o)=>{const i=arr.findIndex(x=>x.id===o.id);if(i<0)arr.push(o);else arr[i]=o;return o};
+const one=x=>Array.isArray(x)?x[0]:x;
+function mapInvestor(r,by){const d=one(r.investor_details)||r;
+  return {id:r.id,name:r.name,kind:d.kind||"Angel",min:d.min_check||0,max:d.max_check||0,stages:d.stages||[],sectors:d.sectors||[],city:r.city||"",bio:r.bio||"",looks:d.looks_for||"",edu:r.edu||[],jobs:r.jobs||[],by:by||r.invited_by_name||"the Stinge team",likes:false}}
+async function liveStartup(id){
+  const r=await API.startup(id);if(r.error||!r.data)return null;const st=r.data;
+  const mem=(st.startup_members||[]).filter(m=>m.profiles);
+  const owner=mem.find(m=>m.profiles.id===st.owner_id)||mem[0];
+  const ids=[];
+  for(const m of mem){const q=m.profiles;ids.push(q.id);
+    upsert(PEOPLE,{id:q.id,name:q.name,role:m.member_title||q.title||"Founder",startup:st.id,city:q.city||st.city||"",bio:q.bio||"",edu:q.edu||[],jobs:q.jobs||[],by:await inviter(q.invited_by)})}
+  return upsert(STARTUPS,{id:st.id,name:st.name,line:st.line||"",stage:st.stage,raise:st.raise_amount||0,sectors:st.sectors||[],city:st.city||"",traction:st.traction||"",web:st.website||"",people:ids,by:owner?await inviter(owner.profiles.invited_by):"the Stinge team",likes:false});
+}
+async function liveLoadMe(p){
+  L.profile=p;S.role=p.role;S.admin=!!p.is_admin;applyAdmin();
+  S.acct.email=await API.email();$("liveEmail").textContent=S.acct.email;
+  S.tosAt=new Date(p.tos_accepted_at).toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"});
+  S.invBy=await inviter(p.invited_by);
+  const j=a=>(a||[]).join("\n");
+  S.me.person={name:p.name,title:p.title||"",city:p.city||"",bio:p.bio||"",edu:j(p.edu),jobs:j(p.jobs)};
+  if(p.role==="investor"){const d=one(p.investor_details)||{};
+    S.me.investor={name:p.name,kind:d.kind||"Angel",min:d.min_check??"",max:d.max_check??"",stages:(d.stages||[]).join(", "),sectors:(d.sectors||[]).join(", "),city:p.city||"",bio:p.bio||"",looks:d.looks_for||"",edu:j(p.edu),jobs:j(p.jobs)};
+  }else{const r=await API.myStartups();const st=one((r.data||[]).map(x=>x.startups).filter(Boolean));
+    L.startupId=st?st.id:null;
+    S.me.founder=st?{name:st.name,line:st.line||"",stage:st.stage,raise:st.raise_amount??"",city:st.city||"",sectors:(st.sectors||[]).join(", "),traction:st.traction||"",web:st.website||""}:{};}
+}
+async function liveLikes(){const r=await API.likesLeft();L.left=r.error?L.left:(r.data??LIMIT);S.used[S.role]=LIMIT-L.left}
+async function liveFeed(){
+  S.seen={founder:[],investor:[]};
+  if(S.role==="founder"){const r=await API.discoverInvestors(50);if(r.error)return toast(r.error);INVESTORS.length=0;(r.data||[]).forEach(x=>INVESTORS.push(mapInvestor(x)))}
+  else{const r=await API.discoverStartups(50);if(r.error)return toast(r.error);STARTUPS.length=0;PEOPLE.length=0;for(const st of r.data||[])await liveStartup(st.id)}
+}
+async function liveMatches(){
+  const r=await API.matches();if(r.error)return toast(r.error);
+  const old={};S.matches.forEach(m=>{if(m.matchId)old[m.matchId]=m});S.pins=S.pins||{};
+  const out=[];
+  for(const row of r.data||[]){
+    const cid=S.role==="founder"?row.investor_id:row.startup_id;
+    if(!byId(cid)){
+      if(S.role==="founder"){const q=await API.person(cid);if(q.data)upsert(INVESTORS,mapInvestor(q.data,await inviter(q.data.invited_by)))}
+      else await liveStartup(cid);
+    }
+    if(!byId(cid))continue;
+    if(!S.seen[S.role].includes(cid))S.seen[S.role].push(cid);
+    const o=old[row.id];
+    out.push({id:cid,matchId:row.id,role:S.role,msgs:o?o.msgs:[],coffee:o?o.coffee:null,pinned:!!S.pins[row.id],loaded:o?o.loaded:false});
+  }
+  S.matches=out;
+}
+async function liveInvites(){const r=await API.myInvites();if(!r.error)S.codes=(r.data||[]).map(x=>({c:x.code,used:!!x.used_by}))}
+async function liveMsgs(m){const r=await API.messages(m.matchId);if(r.error)return toast(r.error);m.msgs=(r.data||[]).map(x=>({k:x.id,me:x.sender===L.uid,t:x.body}))}
+async function liveCoffee(m){const r=await API.coffee(m.matchId);if(r.error)return;const c=(r.data||[]).find(x=>x.status==="pending"||x.status==="accepted");m.coffee=c?{id:c.id,status:c.status,mine:c.requested_by===L.uid,where:{cafe:"A public café",coworking:"A coworking space lobby",video:"Video call"}[c.place],when:new Date(c.proposed_at).toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}:null}
+async function liveOpenChat(m){
+  await Promise.all([liveMsgs(m),liveCoffee(m)]);
+  if(!L.subs[m.matchId])L.subs[m.matchId]=API.listen(m.matchId,row=>{if(!m.msgs.find(x=>x.k===row.id)){m.msgs.push({k:row.id,me:row.sender===L.uid,t:row.body});liveCoffee(m).then(()=>{if(S.tab==="matches"&&S.open===m.id)renderMatches()})}});
+  if(S.tab==="matches"&&S.open===m.id)renderMatches();
+}
+function showGate(step,msg){
+  $("app").classList.add("hide");$("gate").classList.remove("hide");
+  $("signForm").classList.toggle("hide",step!=="sign");$("gateForm").classList.toggle("hide",step!=="join");
+  if(msg)$(step==="sign"?"signMsg":"gateErr").textContent=msg;
+}
+async function liveBoot(){
+  document.body.classList.add("live");
+  const ses=await API.session();
+  if(!ses){showGate("sign");return}
+  L.uid=ses.user.id;
+  const r=await API.myProfile();
+  if(r.error){showGate("sign",r.error);return}
+  if(!r.data){$("joinWho").textContent="Signed in as "+(ses.user.email||"")+". One more step:";showGate("join");return}
+  await liveLoadMe(r.data);
+  await Promise.all([liveFeed(),liveInvites(),liveLikes()]);
+  await liveMatches();
+  S.joined=true;save();showApp();
+}
+function showMatch(p){
+  $("ovP").textContent="You and "+p.name+" both liked each other! Break the ice with a real question.";
+  $("overlay").classList.remove("hide");
+  $("ovGo").onclick=()=>{$("overlay").classList.add("hide");S.open=p.id;setTab("matches")};
+  $("ovGo").focus();
+}
 
 function fits(p){
   const f=S.f;
@@ -648,6 +758,13 @@ function renderDeck(){
 function bindUndo(){const u=$("undo");if(u)u.onclick=()=>{S.seen[S.role]=S.seen[S.role].filter(x=>x!==S.last.id);S.last=null;save();renderDeck()}}
 
 function act(p,a){
+  if(LIVE){(async()=>{
+    $("deck").querySelectorAll(".acts button").forEach(b=>b.disabled=true);
+    const r=S.role==="founder"?await API.swipeInvestor(p.id,a):await API.swipeStartup(p.id,a);
+    if(r.error){toast(r.error);renderDeck();return}
+    S.seen[S.role].push(p.id);S.last=null;
+    if(a==="like"){await liveLikes();const before=new Set(S.matches.map(m=>m.matchId));await liveMatches();if(S.matches.find(m=>m.id===p.id&&!before.has(m.matchId)))showMatch(p)}
+    save();renderMeter();renderDeck();})();return}
   if(a==="like"){
     if(S.used[S.role]>=LIMIT)return;
     S.used[S.role]++;
@@ -656,10 +773,7 @@ function act(p,a){
   S.last={a,id:p.id};
   if(a==="like"&&p.likes){
     S.matches.push({id:p.id,role:S.role,msgs:[],coffee:null});
-    $("ovP").textContent="You and "+p.name+" both liked each other! Break the ice with a real question.";
-    $("overlay").classList.remove("hide");
-    $("ovGo").onclick=()=>{$("overlay").classList.add("hide");S.open=p.id;setTab("matches")};
-    $("ovGo").focus();
+    showMatch(p);
   }
   save();renderMeter();renderDeck();
 }
@@ -679,13 +793,19 @@ function renderMatches(){
   $("mlist").innerHTML=mine.map(m=>{const p=byId(m.id);return `<button type="button" data-id="${p.id}" aria-current="${p.id===S.open}"><span class="av">${esc(initials(p.name))}</span><span><b>${esc(p.name)}</b><br><span class="small">${m.pinned?'<span class="pin">Pinned</span> ':""}${m.coffee?"Coffee chat set":m.msgs.length?m.msgs.length+" messages":"New match"}</span></span></button>`}).join("");
   $("mlist").querySelectorAll("button").forEach(b=>{b.onclick=()=>{S.open=b.dataset.id;save();renderMatches()};b.oncontextmenu=e=>{e.preventDefault();openMenu(b.dataset.id,e)};let hold;b.ontouchstart=e=>{const t=e.touches[0];b._held=false;hold=setTimeout(()=>{b._held=true;openMenu(b.dataset.id,{clientX:t.clientX,clientY:t.clientY})},550)};b.ontouchmove=()=>clearTimeout(hold);b.ontouchend=e=>{clearTimeout(hold);if(b._held){e.preventDefault();b._held=false}}});
   const m=mine.find(x=>x.id===S.open),p=byId(m.id),c=counts(m);
+  const keep=$("sText")&&$("chat").dataset.for===m.id?$("sText").value:"";
+  if(LIVE&&!m.loaded){m.loaded=true;liveOpenChat(m)}
   const pct=Math.round((Math.min(c.me,NEED)+Math.min(c.them,NEED))/(NEED*2)*100);
   const unlocked=c.me>=NEED&&c.them>=NEED;
   let coffee;
-  if(m.coffee){
+  if(LIVE&&m.coffee){const cw=m.coffee;
+    coffee=cw.status==="accepted"?`<div class="coffee ok"><b>Coffee chat set!</b><span>${esc(cw.where)} · ${esc(cw.when)}</span><span class="small" style="color:#fff">Meet somewhere public, tell a friend where you're going, and never send money or documents.</span><button type="button" data-cf="cancelled" style="justify-self:start;border-color:#fff;background:transparent;color:#fff">Cancel coffee chat</button></div>`
+     :cw.mine?`<div class="coffee ok"><b>Coffee chat requested!</b><span>${esc(cw.where)} · ${esc(cw.when)}</span><span class="small" style="color:#fff">Now we wait for ${esc(p.name)} to say yes.</span><button type="button" data-cf="cancelled" style="justify-self:start;border-color:#fff;background:transparent;color:#fff">Cancel request</button></div>`
+     :`<div class="coffee"><b>${esc(p.name)} wants to meet!</b><span>${esc(cw.where)} · ${esc(cw.when)}</span><div class="row"><button type="button" class="mint" data-cf="accepted">Accept</button><button type="button" data-cf="declined">Decline</button></div></div>`;
+  }else if(m.coffee){
     coffee=`<div class="coffee ok"><b>Coffee chat requested!</b><span>${esc(m.coffee.where)} · ${esc(m.coffee.when)}</span><span class="small" style="color:#fff">Now we wait for ${esc(p.name)} to say yes. When you meet, pick a public place, tell a friend where you're going, and never send money or documents. (In the demo, nothing is actually sent.)</span><button type="button" id="cancelC" style="justify-self:start;border-color:#fff;background:transparent;color:#fff">Cancel request</button></div>`;
   }else if(unlocked){
-    coffee=`<form class="coffee" id="cForm"><b>Coffee chat unlocked!</b><label for="cWhere">Where</label><select id="cWhere"><option>A public café</option><option>A coworking space lobby</option><option>Video call</option></select><label for="cWhen">When</label><input id="cWhen" type="datetime-local" required><button class="mint" type="submit">Request coffee chat</button></form>`;
+    coffee=`<form class="coffee" id="cForm"><b>Coffee chat unlocked!</b><label for="cWhere">Where</label><select id="cWhere"><option value="cafe">A public café</option><option value="coworking">A coworking space lobby</option><option value="video">Video call</option></select><label for="cWhen">When</label><input id="cWhen" type="datetime-local" required><button class="mint" type="submit">Request coffee chat</button></form>`;
   }else{
     coffee=`<div class="coffee"><b>Coffee chat: almost there!</b><span class="small">Keep the conversation going. It unlocks once you've each sent ${NEED} messages of ${MINLEN}+ characters. You: ${Math.min(c.me,NEED)}/${NEED} · ${esc(p.name)}: ${Math.min(c.them,NEED)}/${NEED}</span><div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div>`;
   }
@@ -703,18 +823,23 @@ function renderMatches(){
    <details class="mprof" open><summary>${m.role==="founder"?esc(p.kind)+" profile":"Startup profile"}</summary><div class="mpb">${m.role==="investor"?`<p style="margin:0">${esc(p.line)}</p>`:""}${detail(p,m.role)}</div></details>
    <div class="msgs" id="msgs">${m.msgs.length?m.msgs.map(x=>`<div class="msg${x.me?" me":""}">${esc(x.t)}</div>`).join(""):'<p class="small" style="margin:0">Say hello with a real question! Quick ones like "hey" don\'t count toward unlocking coffee.</p>'}</div>
    <form class="send" id="sForm"><label for="sText" class="hide">Message</label><input id="sText" placeholder="Write a message" autocomplete="off"><button class="solid" type="submit">Send</button></form>
-   <p class="small" style="margin:-6px 0 0">Replies from sample profiles are written by the demo.</p>
+   <p class="small demoOnly" style="margin:-6px 0 0">Replies from sample profiles are written by the demo.</p>
    ${coffee}`;
+  $("chat").dataset.for=m.id;if(keep)$("sText").value=keep;
   const box=$("msgs");box.scrollTop=box.scrollHeight;
   $("sForm").onsubmit=e=>{e.preventDefault();const t=$("sText").value.trim();if(!t)return;
+    if(LIVE){$("sText").value="";API.send(m.matchId,t).then(async r=>{if(r.error){toast(r.error);$("sText").value=t;return}await liveMsgs(m);await liveCoffee(m);renderMatches();$("sText").focus()});return}
     m.msgs.push({me:true,t});
     const theirs=m.msgs.filter(x=>!x.me).length;
     const r=REPLIES[S.role];
     if(t.length>=MINLEN&&theirs<r.length)m.msgs.push({me:false,t:r[theirs]});
     save();renderMatches();renderMeter();$("sText").focus()};
   const cf=$("cForm");
-  if(cf)cf.onsubmit=e=>{e.preventDefault();const w=$("cWhen").value;if(!w)return;const d=new Date(w);m.coffee={where:$("cWhere").value,when:d.toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})};save();renderMatches();renderMatchesList()};
+  if(cf)cf.onsubmit=e=>{e.preventDefault();const w=$("cWhen").value;if(!w)return;const d=new Date(w);
+    if(LIVE){API.askCoffee(m.matchId,$("cWhere").value,d).then(async r=>{if(r.error)return toast(r.error);await liveCoffee(m);renderMatches()});return}
+    m.coffee={where:$("cWhere").selectedOptions[0].textContent,when:d.toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})};save();renderMatches();renderMatchesList()};
   const cc=$("cancelC");if(cc)cc.onclick=()=>{m.coffee=null;save();renderMatches()};
+  $("chat").querySelectorAll("[data-cf]").forEach(b=>b.onclick=()=>{b.disabled=true;API.answerCoffee(m.coffee.id,b.dataset.cf).then(async r=>{if(r.error)toast(r.error);await liveCoffee(m);renderMatches()})});
   $("unmBtn").onclick=()=>{$("unmBox").classList.remove("hide");$("unmNo").focus()};
   $("unmNo").onclick=()=>{$("unmBox").classList.add("hide");$("unmBtn").focus()};
   $("unmYes").onclick=()=>unmatch(m.id);
@@ -723,12 +848,15 @@ function renderMatches(){
   let why="";
   $("repWhy").querySelectorAll("button").forEach(b=>b.onclick=()=>{why=b.dataset.v;$("repWhy").querySelectorAll("button").forEach(x=>x.setAttribute("aria-checked",x===b));$("repMsg").textContent=""});
   $("repForm").onsubmit=e=>{e.preventDefault();if(!why){$("repMsg").textContent="Pick what happened so our team knows what to look for.";return}
-    (S.reports=S.reports||[]).push({who:byId(m.id).name,reason:why,details:$("repTxt").value.trim().slice(0,2000),at:new Date().toLocaleString(),status:"open"});
+    const det=$("repTxt").value.trim().slice(0,2000);
+    if(LIVE){API.report({userId:S.role==="founder"?m.id:null,startupId:S.role==="investor"?m.id:null,reason:why,details:det}).then(r=>{if(r.error)return toast(r.error);unmatch(m.id,"You unmatched and sent a report. Thank you, our team will review it.")});return}
+    (S.reports=S.reports||[]).push({who:byId(m.id).name,reason:why,details:det,at:new Date().toLocaleString(),status:"open"});
     unmatch(m.id,"You unmatched and sent a report. Thank you, our team will review it.")};
 }
 const REASONS=[["fake_profile","Fake profile"],["false_information","False information"],["harassment","Harassment"],["scam","Scam or asked for money"],["spam","Spam"],["other","Something else"]];
 function unmatch(id,msg){
   const m=S.matches.find(x=>x.id===id&&x.role===S.role);if(!m)return;
+  if(LIVE&&!m._gone){API.unmatch(m.matchId).then(r=>{if(r.error)return toast(r.error);m._gone=true;unmatch(id,msg)});return}
   const name=byId(id).name;
   S.matches=S.matches.filter(x=>x!==m);
   if(S.open===id)S.open=null;
@@ -743,7 +871,7 @@ function openMenu(id,e){
   const w=k.offsetWidth,h=k.offsetHeight;
   k.style.left=Math.max(8,Math.min(e.clientX,innerWidth-w-8))+"px";
   k.style.top=Math.max(8,Math.min(e.clientY,innerHeight-h-8))+"px";
-  $("cxPin").onclick=()=>{m.pinned=!m.pinned;closeMenu();save();renderMatches()};
+  $("cxPin").onclick=()=>{m.pinned=!m.pinned;if(m.matchId){S.pins=S.pins||{};S.pins[m.matchId]=m.pinned}closeMenu();save();renderMatches()};
   $("cxOpen").onclick=()=>{S.open=id;closeMenu();save();renderMatches()};
   $("cxUnm").onclick=()=>{S.open=id;closeMenu();save();renderMatches();$("unmBox").classList.remove("hide");$("unmNo").focus()};
   $("cxPin").focus();
@@ -751,7 +879,7 @@ function openMenu(id,e){
 function closeMenu(){$("ctx").classList.add("hide")}
 
 function renderCodes(){
-  $("codes").innerHTML=S.codes.map((c,i)=>`<div class="${c.used?"given":""}"><code>${esc(c.c)}</code><span class="small">${c.used?"Marked as given":"Not given yet"}</span><button type="button" data-copy="${i}">Copy</button><button type="button" data-use="${i}">${c.used?"Undo":"Mark as given"}</button></div>`).join("");
+  $("codes").innerHTML=S.codes.length?S.codes.map((c,i)=>LIVE?`<div class="${c.used?"given":""}"><code>${esc(c.c)}</code><span class="small">${c.used?"Used! They joined":"Not used yet"}</span>${c.used?"":`<button type="button" data-copy="${i}">Copy</button>`}</div>`:`<div class="${c.used?"given":""}"><code>${esc(c.c)}</code><span class="small">${c.used?"Marked as given":"Not given yet"}</span><button type="button" data-copy="${i}">Copy</button><button type="button" data-use="${i}">${c.used?"Undo":"Mark as given"}</button></div>`).join(""):'<p class="small">No invite codes yet.</p>';
   $("codes").querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(S.codes[b.dataset.copy].c);b.textContent="Copied"}catch(e){b.textContent="Copy failed"}});
   $("codes").querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>{const c=S.codes[b.dataset.use];c.used=!c.used;save();renderCodes()});
 }
@@ -824,7 +952,12 @@ function renderPrev(){
     $("pfPrev").innerHTML=`<div class="top"><span class="small" style="color:#fff">Startup</span><h2>${esc(p.name)}</h2>${p.line?`<p style="margin:6px 0 0">${esc(p.line)}</p>`:""}</div><div class="bd">${detail(p,"investor")}</div>`;return}
   $("pfPrev").innerHTML=`<div class="top row" style="gap:16px;align-items:center">${picHTML("md",p.name)}<div><span class="small" style="color:#fff">${esc(r==="founder"?"Startup":p.kind)}</span><h2>${esc(p.name)}</h2>${r==="founder"&&p.line?`<p style="margin:6px 0 0">${esc(p.line)}</p>`:""}</div></div><div class="bd">${detail(p,other)}</div>`;
 }
-function renderReports(){const r=S.reports||[];
+function renderReports(){
+  if(LIVE){if(!S.admin)return;$("repList").innerHTML='<p class="small">Loading reports…</p>';
+    API.adminReports().then(r=>{if(r.error){$("repList").textContent=r.error;return}const rows=r.data||[];
+      $("repList").innerHTML=rows.length?`<div class="scroll"><table style="width:100%;min-width:560px;border-collapse:collapse"><thead><tr><th align="left">When</th><th align="left">About</th><th align="left">Reason</th><th align="left">Details</th><th align="left">Status</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(new Date(x.created_at).toLocaleString())}</td><td>${esc((x.reported&&x.reported.name)||(x.startup&&x.startup.name)||"Removed")}</td><td>${esc((REASONS.find(y=>y[0]===x.reason)||["",x.reason])[1])}</td><td>${esc(x.details||"None")}</td><td><button type="button" data-lrs="${x.id}" data-st="${x.status}">${x.status==="closed"?"Reopen":"Mark reviewed"}</button></td></tr>`).join("")}</tbody></table></div>`:'<p class="small" style="margin:0">No reports yet.</p>';
+      $("repList").querySelectorAll("[data-lrs]").forEach(b=>b.onclick=()=>{b.disabled=true;API.adminSetReportStatus(+b.dataset.lrs,b.dataset.st==="closed"?"open":"closed").then(()=>renderReports())})});return}
+  const r=S.reports||[];
   $("repList").innerHTML=r.length?`<div class="scroll"><table style="width:100%;min-width:560px;border-collapse:collapse"><thead><tr><th align="left">When</th><th align="left">About</th><th align="left">Reason</th><th align="left">Details</th><th align="left">Status</th></tr></thead><tbody>${r.map((x,i)=>`<tr><td>${esc(x.at)}</td><td>${esc(x.who)}</td><td>${esc((REASONS.find(y=>y[0]===x.reason)||["",x.reason])[1])}</td><td>${esc(x.details||"None")}</td><td><button type="button" data-rs="${i}">${x.status==="open"?"Mark reviewed":"Reopen"}</button></td></tr>`).join("")}</tbody></table></div>`:'<p class="small" style="margin:0">No reports yet.</p>';
   $("repList").querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>{const x=S.reports[b.dataset.rs];x.status=x.status==="open"?"closed":"open";save();renderReports()})}
 function renderSettings(){
@@ -838,7 +971,7 @@ function renderSettings(){
   const r=S.role,m=S.me[r];
   $("pfTitle").textContent=r==="founder"?"Edit your startup profile":"Edit your investor profile";
   $("pfNote").textContent="Switch views at the top if you're "+(r==="founder"?"an investor":"a founder")+".";
-  buildFields("pfFields","pf_",PF[r],m,()=>S.me[S.role]);
+  buildFields("pfFields","pf_",LIVE?PF[r].filter(f=>f[0]!=="team"):PF[r],m,()=>S.me[S.role]);
   $("ppForm").classList.toggle("hide",r!=="founder");
   if(r==="founder")buildFields("ppFields","pp_",PP,S.me.person,()=>S.me.person);
   $("pfTitle").textContent=r==="founder"?"Your startup":"Your investor profile";
@@ -899,9 +1032,16 @@ function bindSettings(){
     if(S.role==="founder"&&m.raise!==undefined&&m.raise!==""&&(+m.raise<50||+m.raise>1e6))return say("pfMsg",0,"The raise must be between $50 and $1M.");
     if(S.role==="investor"&&+m.min&&+m.max&&+m.min>+m.max)return say("pfMsg",0,"Your smallest check can't be bigger than your largest.");
     if(S.role==="founder"&&m.web){const w=normWeb(m.web);if(!/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(w))return say("pfMsg",0,"That website doesn't look right. Try something like yourstartup.com.");m.web=w;$("pf_web").value=w}
+    if(LIVE){const done=r=>{if(r&&r.error)return say("pfMsg",0,r.error);save();say("pfMsg",1,S.role==="founder"?"Startup saved! Just remember: everything on it has to be true.":"Profile saved! Just remember: everything on it has to be true.")};
+      const num=v=>v===""||v==null?null:+v;
+      if(S.role==="founder"){const f={name:m.name.trim(),line:m.line||null,stage:m.stage||"Pre-seed",raise_amount:num(m.raise),sectors:list(m.sectors),city:m.city||null,traction:m.traction||null,website:m.web?normWeb(m.web):null};
+        (L.startupId?API.saveStartup(L.startupId,f):API.createStartup(f)).then(r=>{if(r.data)L.startupId=r.data.id;done(r)})}
+      else API.saveProfile({name:m.name.trim(),city:m.city||null,bio:m.bio||null,edu:lnz(m.edu),jobs:lnz(m.jobs)}).then(r=>r.error?done(r):API.saveInvestorDetails({kind:m.kind||"Angel",min_check:num(m.min),max_check:num(m.max),stages:list(m.stages),sectors:list(m.sectors),looks_for:m.looks||null}).then(done));
+      return}
     save();say("pfMsg",1,S.role==="founder"?"Startup saved! Just remember: everything on it has to be true.":"Profile saved! Just remember: everything on it has to be true.")};
   $("ppForm").onsubmit=e=>{e.preventDefault();
     if(!String(S.me.person.name||"").trim())return say("ppMsg",0,"Add your name before saving.");
+    if(LIVE){const q=S.me.person;API.saveProfile({name:q.name.trim(),title:q.title||null,city:q.city||null,bio:q.bio||null,edu:lnz(q.edu),jobs:lnz(q.jobs)}).then(r=>{if(r.error)return say("ppMsg",0,r.error);save();say("ppMsg",1,"Profile saved! Just remember: everything on it has to be true.")});return}
     save();say("ppMsg",1,"Profile saved! Just remember: everything on it has to be true.")};
   document.addEventListener("click",e=>{const a=e.target.closest("a.weblink");if(!a)return;e.preventDefault();
     let host=a.href;try{host=new URL(a.href).host}catch(x){}
@@ -915,7 +1055,7 @@ function bindSettings(){
   $("pv").onclick=e=>{if(e.target.id==="pv")closePV()};
   addEventListener("keydown",e=>{if(e.key==="Escape")closePV()});
   document.addEventListener("click",e=>{const a=e.target.closest("[data-person]");if(a){openPV("p",a.dataset.person);return}const b=e.target.closest("[data-startup]");if(b)openPV("s",b.dataset.startup)});
-  $("signOut").onclick=()=>{S.joined=false;save();$("app").classList.add("hide");$("gate").classList.remove("hide");$("code").value=""};
+  $("signOut").onclick=()=>{if(LIVE){API.signOut().then(()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()});return}S.joined=false;save();$("app").classList.add("hide");$("gate").classList.remove("hide");$("code").value=""};
   document.addEventListener("click",e=>{if(e.target.closest("[data-terms]"))openTerms();const i=e.target.closest("[data-info]");if(i)openInfo(i.dataset.info);const g=e.target.closest("[data-go]");if(g){setTab(g.dataset.go);scrollTo({top:0,behavior:"smooth"})}});
   $("iClose").onclick=()=>$("info").classList.add("hide");
   $("info").onclick=e=>{if(e.target.id==="info")$("info").classList.add("hide")};
@@ -944,15 +1084,26 @@ function start(d){
   load(d);
   window.claude?.hot?.snapshot?.(()=>({S}));
   $("rf").onchange=$("ri").onchange=()=>$("accWrap").classList.toggle("hide",!$("ri").checked);
+  $("signForm").onsubmit=e=>{e.preventDefault();const em=$("sEmail").value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){$("signMsg").textContent="Enter a valid email address.";return}
+    $("signMsg").textContent="Sending…";
+    API.signIn(em).then(r=>{$("signMsg").textContent=r.error?r.error:"Check your email! We sent a sign-in link to "+em+". Open it on this device."})};
   $("gateForm").onsubmit=e=>{e.preventDefault();
     const code=$("code").value.trim().toUpperCase();
     const role=$("ri").checked?"investor":"founder";
+    if(LIVE){const nm=$("jName").value.trim();
+      if(!nm){$("gateErr").textContent="Add your name so people know who they're meeting.";return}
+      if(!code){$("gateErr").textContent="Enter the invite code someone gave you.";return}
+      if(!$("tos").checked){$("gateErr").textContent="One more thing! Please agree to the Terms of Service to join.";return}
+      if(role==="investor"&&!$("acc").checked){$("gateErr").textContent="Investors need to confirm they're accredited before joining.";return}
+      $("gateErr").textContent="Joining…";
+      API.join(code,role,nm,true,role==="investor").then(r=>{if(r.error){$("gateErr").textContent=r.error;return}$("gateErr").textContent="";liveBoot()});return}
     if(code!=="DEMO-BOS"){$("gateErr").textContent="Hmm, that code didn't work. For the demo, try DEMO-BOS.";return}
     if(!$("tos").checked){$("gateErr").textContent="One more thing! Please agree to the Terms of Service to join.";return}
     if(role==="investor"&&!$("acc").checked){$("gateErr").textContent="Investors need to confirm they're accredited before joining.";return}
     S.joined=true;S.role=role;S.acc=role==="investor";if(!S.tosAt)S.tosAt=today();save();showApp()};
   bindSettings();applyDark();
-  const admHash=()=>{if(location.hash==="#admin"){S.admin=true;save();history.replaceState(null,"",location.pathname+location.search);applyAdmin();if(S.joined)renderDeck()}};
+  const admHash=()=>{if(!LIVE&&location.hash==="#admin"){S.admin=true;save();history.replaceState(null,"",location.pathname+location.search);applyAdmin();if(S.joined)renderDeck()}};
   admHash();addEventListener("hashchange",admHash);
   applyAdmin();
   $("admOff").onclick=()=>{S.admin=false;save();applyAdmin();renderDeck()};
@@ -962,6 +1113,7 @@ function start(d){
   let rArm=0,rT;
   const doReset=b=>{if(!rArm){rArm=1;b.textContent="Tap again to confirm";clearTimeout(rT);rT=setTimeout(()=>{rArm=0;b.textContent=b.id==="resetProf"?"Reset profiles":"Reset profiles for the demo"},4000);return}
     rArm=0;clearTimeout(rT);
+    if(LIVE){API.adminResetMyDemo().then(async r=>{if(r.error)return toast(r.error);S.matches=[];await Promise.all([liveFeed(),liveLikes()]);await liveMatches();fillFilters();renderMeter();renderDeck();b.textContent=b.id==="resetProf"?"Reset profiles":"Reset profiles for the demo";toast("Done! Your likes, passes and matches are cleared.")});return}
     S.seen={founder:[],investor:[]};S.used={founder:0,investor:0};S.matches=[];S.open=null;S.last=null;S.f={kind:[],sector:[],num:"All"};S.fd=null;
     save();fillFilters();renderMeter();renderDeck();$("resetProf").textContent="Reset profiles";$("resetNote").textContent="Done! Every profile is back, likes are full and matches are cleared.";
     setTimeout(()=>$("resetNote").textContent="Brings back every founder and investor profile, refills likes and clears matches, so you can show the demo again. Your account and settings stay.",4000)};
@@ -977,6 +1129,7 @@ function start(d){
     if(e.key==="ArrowLeft")$("pass")?.click();
     if(e.key==="ArrowRight")$("like")?.click();
   });
+  if(LIVE){S.admin=false;applyAdmin();liveBoot().catch(()=>showGate("sign","Couldn't reach Stinge. Check your connection and try again."));API.onAuth(ses=>{if(ses&&!L.uid)liveBoot()});return}
   if(S.joined)showApp();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

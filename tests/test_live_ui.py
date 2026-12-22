@@ -1,0 +1,106 @@
+"""Clicks through the page's live mode against tests/mock-api.js (no Supabase).
+
+Usage (from the repo root): python3 tests/test_live_ui.py
+Needs: Python with Playwright and Chromium.
+"""
+import http.server, threading, functools, os, sys
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MOCK = open(os.path.join(ROOT, "tests", "mock-api.js")).read()
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=ROOT))
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+BASE = f"http://127.0.0.1:{srv.server_port}/index.html"
+
+passed = failed = 0
+def check(name, cond, detail=""):
+    global passed, failed
+    if cond: passed += 1; print("  PASS", name)
+    else: failed += 1; print("  FAIL", name, "->", detail)
+
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    def page(qs="", mock=True):
+        pg = b.new_page(viewport={"width": 1100, "height": 950})
+        errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.route("**/supabase.js", lambda r: r.fulfill(status=200, content_type="text/javascript", body="window.supabase={createClient(){return {}}}"))
+        if mock: pg.route("**/js/api.js", lambda r: r.fulfill(status=200, content_type="text/javascript", body=MOCK))
+        else: pg.route("**/js/config.js", lambda r: r.fulfill(status=404, body=""))
+        pg.goto(BASE + qs); pg.wait_for_timeout(400)
+        return pg, errs
+
+    print("Offline demo still works without a config")
+    pg, errs = page(mock=False)
+    check("demo gate shows the DEMO-BOS hint", pg.is_visible("text=Use the code DEMO-BOS"))
+    check("no sign-in form in demo", not pg.is_visible("#signForm"))
+    check("no errors", not errs, errs)
+
+    print("Signed out")
+    pg, errs = page("?signedin=0")
+    check("email sign-in form shows", pg.is_visible("#signForm"))
+    pg.fill("#sEmail", "nope"); pg.click("#signForm button"); check("bad email rejected", "valid email" in pg.inner_text("#signMsg"))
+    pg.fill("#sEmail", "tinh@example.com"); pg.click("#signForm button"); pg.wait_for_timeout(100)
+    check("link sent message", "Check your email" in pg.inner_text("#signMsg"))
+    check("no errors", not errs, errs)
+
+    print("Signed in, no profile yet (joining)")
+    pg, errs = page("?profile=0")
+    check("join form shows with name field", pg.is_visible("#gateForm") and pg.is_visible("#jName"))
+    check("demo hint hidden", not pg.is_visible("text=Use the code DEMO-BOS"))
+    pg.fill("#jName", "Tinh Nguyen"); pg.fill("#code", "WRONG-1"); pg.check("#tos"); pg.click("#gateForm button[type=submit]"); pg.wait_for_timeout(150)
+    check("server error shown", "not valid" in pg.inner_text("#gateErr"), pg.inner_text("#gateErr"))
+    pg.fill("#code", "STG-JOIN1234"); pg.click("#gateForm button[type=submit]"); pg.wait_for_timeout(500)
+    check("joined and app opened", pg.is_visible("#app") and not pg.is_visible("#gate"))
+    check("no errors", not errs, errs)
+
+    print("Signed in as a founder (admin)")
+    pg, errs = page()
+    check("app opens", pg.is_visible("#app"))
+    check("role picker hidden", not pg.is_visible("#roleSel"))
+    check("meter from server", pg.inner_text("#meter").startswith("10 of 10"))
+    check("first real investor shown", pg.inner_text(".profile h2") == "Real Angel One", pg.inner_text(".profile h2"))
+    check("admin reset visible (from database)", pg.is_visible("#resetProf"))
+    pg.click("#like"); pg.wait_for_timeout(300)
+    check("mutual like -> match pop-up", pg.is_visible("#overlay"))
+    check("meter counts down", pg.inner_text("#meter").startswith("9 of 10"))
+    pg.click("#ovGo"); pg.wait_for_timeout(300)
+    check("chat opens for the match", pg.inner_text("#chat h2") == "Real Angel One")
+    for t in ["Hi! Thanks for the like, we are building Stinge.", "We have 20 founders signed up for the pilot.", "Would love your take on our investor side."]:
+        pg.fill("#sText", t); pg.click("#sForm button"); pg.wait_for_timeout(200)
+    check("messages appear (mine and theirs)", len(pg.query_selector_all("#msgs .msg")) == 6, len(pg.query_selector_all("#msgs .msg")))
+    check("coffee unlocked", pg.is_visible("#cForm"))
+    pg.select_option("#cWhere", "video"); pg.fill("#cWhen", "2027-01-05T10:00"); pg.click("#cForm button"); pg.wait_for_timeout(250)
+    check("coffee request shows as waiting", "Coffee chat requested" in pg.inner_text("#chat"))
+    pg.evaluate("window.__mock.coffee[0].requested_by='u-inv1'"); pg.click("[data-t=discover]"); pg.click("[data-t=matches]")
+    pg.evaluate("document.querySelector('#mlist button').click()"); pg.wait_for_timeout(100)
+    # reopen chat so it reloads coffee from the 'server'
+    pg.evaluate("window.dispatchEvent(new Event('focus'))")
+    pg.click("[data-cf=cancelled]") if pg.is_visible("[data-cf=cancelled]") else None
+    pg.wait_for_timeout(250)
+    check("cancel works", "Coffee chat unlocked" in pg.inner_text("#chat"), pg.inner_text("#chat")[-200:])
+    pg.click("#unmBtn"); pg.click("#unmRep"); pg.click("#repWhy [data-v=spam]"); pg.fill("#repTxt", "Test report"); pg.click("#repForm button[type=submit]"); pg.wait_for_timeout(300)
+    check("unmatch + report sent", pg.evaluate("window.__mock.reports.length") == 1 and pg.evaluate("window.__mock.matches[0].ended") is True)
+    check("match gone", pg.inner_text("#mCount") == "")
+    pg.click("[data-t=invites]")
+    check("used invite is green", "given" in (pg.get_attribute("#codes div >> nth=1", "class") or ""))
+    pg.click("[data-t=settings]"); pg.wait_for_timeout(300)
+    check("signed in as email shown", pg.inner_text("#liveEmail") == "tinh@example.com")
+    check("password box hidden", not pg.is_visible("#pwForm"))
+    check("admin sees live report", "Spam" in pg.inner_text("#repList"), pg.inner_text("#repList"))
+    pg.fill("#pf_raise", "2000000"); pg.click("#pfSave"); pg.wait_for_timeout(150)
+    check("demo-side check still catches a $2M raise", "between $50 and $1M" in pg.inner_text("#pfMsg"))
+    pg.fill("#pf_raise", "150000"); pg.click("#pfSave"); pg.wait_for_timeout(150)
+    check("startup saved to server", pg.evaluate("window.__mock.startup.raise_amount") == 150000)
+    pg.fill("#pp_title", "Founder & CEO"); pg.click("#ppForm button[type=submit]"); pg.wait_for_timeout(150)
+    check("profile saved to server", pg.evaluate("window.__mock.me.title") == "Founder & CEO")
+    pg.click("[data-t=discover]"); pg.click("#resetProf"); pg.click("#resetProf"); pg.wait_for_timeout(400)
+    check("admin reset clears swipes on server", pg.evaluate("window.__mock.swipes.length") == 0 and pg.inner_text("#meter").startswith("10 of 10"))
+    pg.click("[data-t=settings]"); pg.click("#signOut"); pg.wait_for_timeout(500)
+    check("sign out returns to email sign-in", pg.is_visible("#signForm"))
+    check("no errors", not errs, errs)
+
+srv.shutdown()
+print(f"\n{passed} passed, {failed} failed")
+sys.exit(1 if failed else 0)
