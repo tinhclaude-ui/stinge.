@@ -562,7 +562,10 @@ const KEY=LIVE?"stinge-live":"stinge-demo";
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(d){
   let s=d&&d.S;
-  if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){s=null}}
+  if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){s=null}
+    // The demo starts over on every refresh: back to the invite screen with all
+    // sample profiles, 10 likes and no matches. Only dark mode and admin mode are kept.
+    if(!LIVE&&s)s={dark:s.dark,admin:s.admin};}
   S=Object.assign(fresh(),s||{});
   if(!Array.isArray(S.f.kind)||!Array.isArray(S.f.sector))S.f={kind:[],sector:[],num:"All"};
   for(const k of ["acct","notif","me","pic"])S[k]=Object.assign(fresh()[k],S[k]||{});
