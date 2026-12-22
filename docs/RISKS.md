@@ -13,7 +13,7 @@ Researched December 2026. Each claim links to its source. This is not legal advi
 | House of Pitches (2026) | "A dating app, but for fundraising," with bookable office hours. 2 followers on Product Hunt | https://www.producthunt.com/products/house-of-pitches/makers |
 | Parsers VC Venture Matching | "Tinder for venture capital" built on a database of funds and startups | https://www.producthunt.com/p/predictive-investments-by-parsers-vc/venture-matching |
 
-**What this means:** swiping alone doesn't set Stinge apart, and the low follower counts suggest it doesn't win users either. Stinge needs a different reason to exist, such as a local network (Boston), invite-based trust and the earned coffee chat.
+**What this means:** swiping alone doesn't set Pourr apart, and the low follower counts suggest it doesn't win users either. Pourr needs a different reason to exist, such as a local network (Boston), invite-based trust and the earned coffee chat.
 
 ## 2. Securities law (the biggest risk)
 
@@ -22,7 +22,7 @@ Researched December 2026. Each claim links to its source. This is not legal advi
   - **Flaw in the invite idea:** an invite from another *user* doesn't by itself create that relationship for the startup. Invite-only access helps with trust, but don't treat it as legal cover.
   - Online platforms have been punished for even small general solicitation under 506(b). https://www.crowdfundinsider.com/2017/10/123423-pitfalls-funding-platforms-continuing-raise-capital-internet-rule-506b/
 - **Accredited investors.** An individual generally qualifies with income over $200K ($300K jointly) in each of the last two years, or net worth over $1M not counting their home. https://www.sec.gov/resources-small-businesses/capital-raising-building-blocks/accredited-investors The demo's checkbox is self-reported, and a real version needs a lawyer to decide how much verification is required.
-- **Safest framing for v1:** Stinge sets up conversations only. Founders don't post fundraising terms or decks to the whole network, Stinge handles no money, and it takes no deal fees. Revenue should come from flat subscriptions, if it charges at all.
+- **Safest framing for v1:** Pourr sets up conversations only. Founders don't post fundraising terms or decks to the whole network, Pourr handles no money, and it takes no deal fees. Revenue should come from flat subscriptions, if it charges at all.
 
 ## 3. Product flaws in the current design
 
@@ -43,11 +43,11 @@ Researched December 2026. Each claim links to its source. This is not legal advi
 
 The demo now shows check sizes from $50 to $1M. Small checks change the legal picture:
 
-- **Kickstarter is not investing.** Backers pledge money for rewards and get no ownership. If Stinge ever handles small pledges for rewards, it's a different business from investing.
+- **Kickstarter is not investing.** Backers pledge money for rewards and get no ownership. If Pourr ever handles small pledges for rewards, it's a different business from investing.
 - **Small *equity* checks from the public usually mean Regulation Crowdfunding.** All Reg CF transactions must happen online through an SEC-registered broker-dealer or funding portal. A company can raise at most $5 million through crowdfunding in 12 months, and non-accredited investors have yearly limits (for example, the greater of $2,500 or 5% of income or net worth when either is under $124,000). https://www.sec.gov/smallbusiness/exemptofferings/regcrowdfunding and https://www.sec.gov/resources-small-businesses/regulation-crowdfunding-guidance-issuers
-- **Mismatch in the demo:** Stinge still asks investors to confirm accredited status, but a $50 check mostly suits non-accredited people. Choose one path:
-  1. Keep Stinge accredited-only and introductions-only (small checks are just a profile label), or
-  2. Partner with a registered Reg CF funding portal and send founders there to actually raise. Stinge stays the place to meet.
+- **Mismatch in the demo:** Pourr still asks investors to confirm accredited status, but a $50 check mostly suits non-accredited people. Choose one path:
+  1. Keep Pourr accredited-only and introductions-only (small checks are just a profile label), or
+  2. Partner with a registered Reg CF funding portal and send founders there to actually raise. Pourr stays the place to meet.
 
 ## Open questions for Tinh
 

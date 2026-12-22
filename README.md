@@ -1,8 +1,10 @@
-# Stinge (start-up Hinge)
+# Pourr
+
+*Getting dreams started, one pour at a time.* (Formerly called Stinge, short for "start-up Hinge.")
 
 An app that connects startups with investors, and a bit less romantic than hinge. 
 
-Stinge is an invite-only matching app for startup founders and investors. Founders see an investor's type, check size, stages and sectors. Investors see the startup and the team behind it. Both sides like or pass, and each gets 10 likes a week. A match opens a chat, and a coffee chat unlocks only after both people have had a real conversation.
+Pourr is an invite-only matching app for startup founders and investors. Founders see an investor's type, check size, stages and sectors. Investors see the startup and the team behind it. Both sides like or pass, and each gets 10 likes a week. A match opens a chat, and a coffee chat unlocks only after both people have had a real conversation.
 
 This repo holds the site and its backend (Supabase).
 
@@ -20,7 +22,7 @@ Open `index.html` in any browser. There's no build step and nothing to install.
 - Sample profiles that are set to like you back create a match.
 - In Matches, the other person's full profile stays visible above the chat. Right-click a match (or press and hold on a phone) to pin it to the top.
 - **Settings:** set an imaginary username, email, phone number and password (the password is never saved), turn on dark mode, choose notifications, edit your own profile with a live preview, and read the Terms of Service.
-- **People and startups are separate.** In investor view, tap a team member to open their profile ("Building ___"), then tap the startup name to jump back to the startup's page. Startups show a website link, and opening it first shows a "You're leaving Stinge" warning.
+- **People and startups are separate.** In investor view, tap a team member to open their profile ("Building ___"), then tap the startup name to jump back to the startup's page. Startups show a website link, and opening it first shows a "You're leaving Pourr" warning.
 - **Education and past jobs:** optional fields on people's profiles, shown only when filled in.
 - **Unmatch:** in a chat (or right-click a match), tap Unmatch and confirm. The conversation ends for both people and the match disappears. **Unmatch and report** also asks what happened (fake profile, false information, harassment, scam, spam or something else). Admins see reports in Settings.
 - **Reset profiles** (on Discover, admin only): open the demo with `#admin` at the end of the address to show it; turn it off in Settings. It brings back every founder and investor profile, refills likes and clears matches so you can show the demo again. Your account and settings stay.
@@ -50,4 +52,4 @@ Every profile is a fictional sample. The demo starts over every time you refresh
 
 ## Not legal advice
 
-Stinge is meant only for introductions. Matching founders with investors raises US securities-law questions, covered in RISKS.md. Talk to a securities lawyer before any real launch.
+Pourr is meant only for introductions. Matching founders with investors raises US securities-law questions, covered in RISKS.md. Talk to a securities lawyer before any real launch.

@@ -15,7 +15,7 @@ Single HTML file, sample profiles, likes, matches, chat, coffee unlock and invit
 **Done:** database, security rules, API, live mode in the page (sign-in, join, Discover, likes, matches, chat, coffee chats with reschedule, unmatch and report, invites, settings, admin tools), 73 database tests and 52 page tests.
 
 **To restart, in order** (details in BACKEND.md, "On/off switch"):
-1. Pick the final name (leaning **Stoffee**; trystoffee.com was free on Dec 22) and check the trademark.
+1. Name: **Pourr** (picked Dec 22, 2026). Check the trademark before launch.
 2. Buy the domain and point the site at it.
 3. Supabase: set Site URL and Redirect URLs to the new address.
 4. Brevo: verify the domain, make a sender on it, generate a new SMTP key and paste it into Supabase.

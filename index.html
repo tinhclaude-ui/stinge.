@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stinge demo</title>
-<meta name="claude:search" content="A clickable phase 1 demo of Stinge, an invite-only matching app for startup founders and investors, like Hinge for fundraising. You pick a side, browse one profile at a time, click Like or Pass, see a match's full profile, pin matches with a right-click, chat with matches, edit settings and your own profile, add a profile picture or pick an initials color, switch on dark mode, read the terms and unlock a coffee chat after a real conversation. A white page with vibrant teal blue-green highlights, all profiles are fictional samples.">
+<title>Pourr demo</title>
+<meta name="claude:search" content="A clickable phase 1 demo of Pourr, an invite-only matching app for startup founders and investors, like Hinge for fundraising. You pick a side, browse one profile at a time, click Like or Pass, see a match's full profile, pin matches with a right-click, chat with matches, edit settings and your own profile, add a profile picture or pick an initials color, switch on dark mode, read the terms and unlock a coffee chat after a real conversation. A white page with vibrant teal blue-green highlights, all profiles are fictional samples.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -47,11 +47,11 @@ body.live .demoOnly{display:none!important}body:not(.live) .liveOnly{display:non
 </style>
 <section id="gate">
   <div class="l">
-    <h1>Stinge</h1>
-    <p style="font-size:19px;max-width:30ch;margin:0">Welcome! Stinge is where founders and investors meet for real conversations, and the best ones end over coffee.</p>
+    <h1>Pourr</h1>
+    <p style="font-size:19px;max-width:30ch;margin:0">Welcome! Pourr is where founders and investors meet for real conversations, and the best ones end over coffee.</p>
   </div>
   <form class="r liveOnly hide" id="signForm" novalidate>
-    <h2 style="font-size:28px">Welcome to Stinge!</h2>
+    <h2 style="font-size:28px">Welcome to Pourr!</h2>
     <p style="margin:0">Enter your email and we'll send you a sign-in link. No password needed.</p>
     <label for="sEmail">Email</label>
     <input id="sEmail" type="email" autocomplete="email" placeholder="you@example.com">
@@ -94,7 +94,7 @@ main{padding-block:28px 48px}#app main.wrap{padding-top:28px}
 </style>
 <div id="app" class="hide">
 <header><div class="wrap">
-  <div class="brandwrap"><span class="brand">Stinge</span><span class="tag">Bringing dreams to reality</span></div>
+  <div class="brandwrap"><span class="brand">Pourr</span><span class="tag">Getting dreams started, one pour at a time</span></div>
   <button type="button" id="meAv" class="pic sm" aria-label="Your profile picture, open settings"></button>
   <span class="meter" id="meter"></span>
   <select id="roleSel" class="demoOnly" aria-label="Viewing as" style="width:auto">
@@ -244,15 +244,15 @@ button.danger{background:#c0392b;border-color:#c0392b;color:#fff}button.danger.g
 </section>
 
 <section id="about" role="tabpanel" class="hide">
-  <h2 style="font-size:36px">How <span style="color:var(--pop)">Stinge</span> works</h2>
+  <h2 style="font-size:36px">How <span style="color:var(--pop)">Pourr</span> works</h2>
   <ol class="steps">
-    <li><div><b>Receive an invite.</b> <strong>Congrats!</strong> Someone on Stinge thinks you're ready to <strong>meet the people building what's next.</strong></div></li>
+    <li><div><b>Receive an invite.</b> <strong>Congrats!</strong> Someone on Pourr thinks you're ready to <strong>meet the people building what's next.</strong></div></li>
     <li><div><b>Browse.</b> Meet <strong>one profile at a time, wherever and whenever.</strong> Find founders building what you're interested in or investors that fit your budget!</div></li>
     <li><div><b>To connect or to pass.</b> You get <strong>10 likes a week.</strong> When both sides like each other, <strong>it's a match!</strong> <strong>Choose wisely...</strong></div></li>
     <li><div><b>Introductions and small talk.</b> Once you connect, matches can <strong>talk and ask questions</strong> regarding the startup.</div></li>
     <li><div><b>Meet for coffee.</b> After a certain amount of messages, a <strong>coffee chat opportunity will be unlocked!</strong> If both sides agree and wish to continue, then they'll schedule a <strong>face-to-face chat!</strong> <strong>Voila!</strong></div></li>
   </ol>
-  <p class="small">Stinge is only for introductions. It doesn't offer, sell or recommend securities, doesn't handle money, and takes no fee tied to any investment. Investor accreditation is self-reported in this demo.</p>
+  <p class="small">Pourr is only for introductions. It doesn't offer, sell or recommend securities, doesn't handle money, and takes no fee tied to any investment. Investor accreditation is self-reported in this demo.</p>
   <button id="reset" class="demoOnly" type="button" style="justify-self:start">Reset the demo</button>
 </section>
 
@@ -290,9 +290,9 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
 </style>
 <section id="settings" role="tabpanel" class="hide">
   <h2 style="font-size:36px">Settings</h2>
-  <p class="small" style="margin:-10px 0 0">Make Stinge yours! Everything here is demo data saved only in this browser, and your password is never saved.</p>
+  <p class="small" style="margin:-10px 0 0">Make Pourr yours! Everything here is demo data saved only in this browser, and your password is never saved.</p>
   <div class="sgrid">
-    <div class="sbox liveOnly"><h3>Account</h3><p style="margin:0">Signed in as <b id="liveEmail"></b></p><p class="small" style="margin:0">Stinge signs you in with a link sent to your email, so there's no password to remember or leak.</p></div>
+    <div class="sbox liveOnly"><h3>Account</h3><p style="margin:0">Signed in as <b id="liveEmail"></b></p><p class="small" style="margin:0">Pourr signs you in with a link sent to your email, so there's no password to remember or leak.</p></div>
     <form class="sbox demoOnly" id="acctForm" novalidate>
       <h3>Account</h3>
       <label for="aUser">Username</label><input id="aUser" autocomplete="off" placeholder="tinh_builds">
@@ -385,7 +385,7 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
 </style>
 <footer id="foot">
   <div class="wrap">
-    <div class="brandcol"><div class="logo">Stinge</div><p style="color:#9cb4b6;margin:12px 0 0;max-width:30ch">Where founders and investors meet for coffee.</p></div>
+    <div class="brandcol"><div class="logo">Pourr</div><p style="color:#9cb4b6;margin:12px 0 0;max-width:30ch">Where founders and investors meet for coffee.</p></div>
     <nav aria-label="Index"><h4>Index</h4><ul>
       <li><button type="button" data-go="about">How it works</button></li>
       <li><button type="button" data-go="discover">Discover</button></li>
@@ -404,7 +404,7 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
       <li><button type="button" data-info="privacy">Privacy</button></li>
       <li><button type="button" data-info="invest">Not Investment Advice</button></li>
     </ul></nav>
-    <div class="bot"><span>© 2026 Stinge</span><b>English (US)</b><span class="demoOnly">A demo. All profiles are fictional.</span></div>
+    <div class="bot"><span>© 2026 Pourr</span><b>English (US)</b><span class="demoOnly">A demo. All profiles are fictional.</span></div>
   </div>
 </footer>
 </div>
@@ -441,12 +441,12 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
 </div>
 <div id="leave" class="hide" role="dialog" aria-modal="true" aria-labelledby="lvT">
   <div class="tbox" style="max-width:480px">
-    <header><h2 id="lvT" style="font-size:28px">You're leaving Stinge</h2></header>
+    <header><h2 id="lvT" style="font-size:28px">You're leaving Pourr</h2></header>
     <div class="tbody">
       <p>You're about to open <b id="lvHost"></b> in a new tab.</p>
-      <p class="small">Stinge doesn't check outside websites. Never enter passwords, payment details or personal documents on a site you reached from a profile, and report anything that looks like a scam.</p>
+      <p class="small">Pourr doesn't check outside websites. Never enter passwords, payment details or personal documents on a site you reached from a profile, and report anything that looks like a scam.</p>
     </div>
-    <footer class="row"><button type="button" class="solid" id="lvStay">Stay on Stinge</button><a id="lvGo" class="btnlike" style="border:1.5px solid var(--ink);color:var(--ink);text-decoration:none" target="_blank" rel="noopener noreferrer">Continue</a></footer>
+    <footer class="row"><button type="button" class="solid" id="lvStay">Stay on Pourr</button><a id="lvGo" class="btnlike" style="border:1.5px solid var(--ink);color:var(--ink);text-decoration:none" target="_blank" rel="noopener noreferrer">Continue</a></footer>
   </div>
 </div>
 <div id="info" class="hide" role="dialog" aria-modal="true" aria-labelledby="iT">
@@ -458,12 +458,12 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
 </div>
 <div id="terms" class="hide" role="dialog" aria-modal="true" aria-labelledby="tT">
   <div class="tbox">
-    <header><h2 id="tT" style="font-size:30px">Stinge Terms of Service</h2><p class="small" style="margin:6px 0 0">Draft for the demo, December 2026. This draft hasn't been reviewed by a lawyer and isn't legal advice.</p></header>
+    <header><h2 id="tT" style="font-size:30px">Pourr Terms of Service</h2><p class="small" style="margin:6px 0 0">Draft for the demo, December 2026. This draft hasn't been reviewed by a lawyer and isn't legal advice.</p></header>
     <div class="tbody">
-      <h3>1. Who can use Stinge</h3>
+      <h3>1. Who can use Pourr</h3>
       <p>You must be at least 18, be invited by a current member, and keep only one account. You're responsible for everything done through your account.</p>
       <h3>2. You cannot falsify information</h3>
-      <p>Everything you put on Stinge must be true, current and yours to share. You may not:</p>
+      <p>Everything you put on Pourr must be true, current and yours to share. You may not:</p>
       <ul>
         <li>use a fake name, photo or identity, or pretend to be another person, company or fund;</li>
         <li>misstate your company, team, traction, revenue, users, funding raised or amount you're raising;</li>
@@ -472,17 +472,17 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
       </ul>
       <p>If something changes, update your profile. We may ask you to verify information, and we may hide or remove profiles we believe are false.</p>
       <h3>3. Investors</h3>
-      <p>If you join as an investor, you confirm that your accredited investor status is true. Stinge may ask for proof before you can meet anyone.</p>
+      <p>If you join as an investor, you confirm that your accredited investor status is true. Pourr may ask for proof before you can meet anyone.</p>
       <h3>4. Introductions only</h3>
-      <p>Stinge helps people meet. It doesn't offer, sell or recommend securities, give investment, legal or tax advice, hold money, or take any fee tied to an investment. Don't use Stinge to publicly advertise a fundraise. Any deal is between you and the other person, so do your own research and get your own advice.</p>
+      <p>Pourr helps people meet. It doesn't offer, sell or recommend securities, give investment, legal or tax advice, hold money, or take any fee tied to an investment. Don't use Pourr to publicly advertise a fundraise. Any deal is between you and the other person, so do your own research and get your own advice.</p>
       <h3>5. How you treat people</h3>
       <p>Be respectful and professional. No harassment, threats, discrimination, romantic or sexual advances, spam, scams, or requests for money, passwords or personal documents in chat.</p>
       <h3>6. Coffee chats and safety</h3>
-      <p>Stinge doesn't vet meetings or people in person. Meet in a public place or by video, tell someone where you're going, and leave if you feel unsafe. Report anything that breaks these terms.</p>
+      <p>Pourr doesn't vet meetings or people in person. Meet in a public place or by video, tell someone where you're going, and leave if you feel unsafe. Report anything that breaks these terms.</p>
       <h3>7. Invites</h3>
       <p>Only invite people you'd vouch for. If the people you invite repeatedly break these terms, you may lose your invites.</p>
       <h3>8. Your content</h3>
-      <p>You own what you post. You let Stinge show it to other members so the app can work. Don't post anything you don't have the right to share, including other people's private information.</p>
+      <p>You own what you post. You let Pourr show it to other members so the app can work. Don't post anything you don't have the right to share, including other people's private information.</p>
       <h3>9. Enforcement</h3>
       <p>We may warn, limit, suspend or remove accounts that break these terms, especially for false information, scams or harassment.</p>
       <h3>10. Changes</h3>
@@ -509,11 +509,11 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
 <script>
 {
 const INVESTORS=[
- {id:"i1",edu:["Boston University, BS Economics, 2012"],jobs:["Product lead, payments company","Product manager, retail software startup"],by:"the Stinge team",name:"Dana Whitfield",kind:"Angel",min:500,max:5000,stages:["Pre-seed","Seed"],sectors:["Fintech","Consumer"],city:"Boston",bio:"Former product lead at a payments company. Writes small first checks and helps with pricing.",looks:"Founders who've talked to 50+ customers before raising.",likes:true},
+ {id:"i1",edu:["Boston University, BS Economics, 2012"],jobs:["Product lead, payments company","Product manager, retail software startup"],by:"the Pourr team",name:"Dana Whitfield",kind:"Angel",min:500,max:5000,stages:["Pre-seed","Seed"],sectors:["Fintech","Consumer"],city:"Boston",bio:"Former product lead at a payments company. Writes small first checks and helps with pricing.",looks:"Founders who've talked to 50+ customers before raising.",likes:true},
  {id:"i2",by:"Ana Lopes (Tidepool Labs)",name:"Harbor Lane Ventures",kind:"Seed fund",min:100000,max:1000000,stages:["Seed"],sectors:["Climate","Hardware"],city:"Cambridge",bio:"Small seed fund backing climate hardware teams in New England.",looks:"A working prototype and a technical cofounder.",likes:false},
  {id:"i3",edu:["Tufts University School of Medicine, MD, 2010"],jobs:["Physician, community health center"],by:"Dana Whitfield",name:"Priya Raman",kind:"Angel",min:50,max:1000,stages:["Pre-seed"],sectors:["Health","Biotech","AI"],city:"Boston",bio:"Physician and part-time angel. Interested in tools that save clinicians time.",looks:"Clinical input on the team from day one.",likes:true},
- {id:"i4",by:"the Stinge team",name:"North End Angels",kind:"Angel syndicate",min:5000,max:50000,stages:["Pre-seed","Seed"],sectors:["Consumer","Education"],city:"Boston",bio:"A group of 30 local angels who invest together each quarter.",looks:"Boston-area teams with early revenue.",likes:false},
- {id:"i5",by:"the Stinge team",name:"Marcus Ibe",kind:"Angel",min:1000,max:25000,stages:["Seed"],sectors:["AI","Fintech"],city:"San Francisco",bio:"Two-time founder, one exit. Invests in developer tools and fintech infrastructure.",looks:"Fast-moving teams that ship weekly.",likes:true},
+ {id:"i4",by:"the Pourr team",name:"North End Angels",kind:"Angel syndicate",min:5000,max:50000,stages:["Pre-seed","Seed"],sectors:["Consumer","Education"],city:"Boston",bio:"A group of 30 local angels who invest together each quarter.",looks:"Boston-area teams with early revenue.",likes:false},
+ {id:"i5",by:"the Pourr team",name:"Marcus Ibe",kind:"Angel",min:1000,max:25000,stages:["Seed"],sectors:["AI","Fintech"],city:"San Francisco",bio:"Two-time founder, one exit. Invests in developer tools and fintech infrastructure.",looks:"Fast-moving teams that ship weekly.",likes:true},
  {id:"i6",by:"Elle Park (Quadline)",name:"Commonwealth Micro VC",kind:"Micro VC",min:50000,max:500000,stages:["Pre-seed","Seed"],sectors:["Education","Health"],city:"Boston",bio:"Micro VC focused on edtech and digital health.",looks:"Clear evidence that users come back weekly.",likes:false},
  {id:"i7",by:"Marcus Ibe",name:"Lena Ostrowski",kind:"Angel",min:250,max:2500,stages:["Pre-seed"],sectors:["Climate","Consumer"],city:"Somerville",bio:"Operator at a climate startup. Likes being an early, hands-on adviser.",looks:"Mission-driven teams with a sharp first market.",likes:true},
  {id:"i8",by:"Jordan Hale (Ledgerly)",name:"Pier 4 Capital",kind:"Seed fund",min:250000,max:1000000,stages:["Seed","Series A"],sectors:["AI","Fintech"],city:"Boston",bio:"Leads seed rounds in B2B software.",looks:"$10K+ in monthly revenue or strong pilots.",likes:false}
@@ -553,7 +553,7 @@ const initials=n=>n.split(" ").map(w=>w[0]).slice(0,2).join("");
 // Likes reset at midnight Monday, Pacific time (San Francisco), wherever the viewer is.
 const weekKey=()=>{let y,m,d;try{const p=new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",year:"numeric",month:"numeric",day:"numeric"}).formatToParts(new Date());const g=t=>+p.find(q=>q.type===t).value;y=g("year");m=g("month");d=g("day")}catch(e){const n=new Date();y=n.getFullYear();m=n.getMonth()+1;d=n.getDate()}
   const u=new Date(Date.UTC(y,m-1,d));u.setUTCDate(u.getUTCDate()-((u.getUTCDay()+6)%7));return u.getUTCFullYear()+"-"+(u.getUTCMonth()+1)+"-"+u.getUTCDate()};
-const fresh=()=>({joined:false,role:"founder",acc:false,tab:"discover",used:{founder:0,investor:0},week:weekKey(),seen:{founder:[],investor:[]},last:null,matches:[],open:null,f:{kind:[],sector:[],num:"All"},codes:null,acct:{user:"",email:"",phone:"",pwAt:""},dark:false,notif:{match:true,msg:true,coffee:true},me:{founder:{},investor:{},person:{}},tosAt:"",invBy:"the Stinge team",pic:{data:"",color:"#047f86"}});
+const fresh=()=>({joined:false,role:"founder",acc:false,tab:"discover",used:{founder:0,investor:0},week:weekKey(),seen:{founder:[],investor:[]},last:null,matches:[],open:null,f:{kind:[],sector:[],num:"All"},codes:null,acct:{user:"",email:"",phone:"",pwAt:""},dark:false,notif:{match:true,msg:true,coffee:true},me:{founder:{},investor:{},person:{}},tosAt:"",invBy:"the Pourr team",pic:{data:"",color:"#047f86"}});
 let S;
 
 const API=window.StingeAPI;
@@ -572,7 +572,7 @@ function load(d){
   for(const k of ["founder","investor","person"])S.me[k]=S.me[k]||{};
   {const f=S.me.founder,pp=S.me.person;for(const k of ["edu","jobs"])if(f[k]&&!pp[k]){pp[k]=f[k];delete f[k]}}
   if(S.week!==weekKey()){S.week=weekKey();S.used={founder:0,investor:0}}
-  if(!S.codes)S.codes=[0,1,2].map(()=>({c:"STG-"+Math.random().toString(36).slice(2,6).toUpperCase(),used:false}));
+  if(!S.codes)S.codes=[0,1,2].map(()=>({c:"PRR-"+Math.random().toString(36).slice(2,6).toUpperCase(),used:false}));
 }
 const pool=()=>S.role==="founder"?INVESTORS:STARTUPS;
 const byId=id=>INVESTORS.concat(STARTUPS).find(p=>p.id===id);
@@ -585,11 +585,11 @@ const byId=id=>INVESTORS.concat(STARTUPS).find(p=>p.id===id);
 // =====================================================================
 const L={uid:null,profile:null,startupId:null,left:LIMIT,subs:{},names:{}};
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.remove("hide");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add("hide"),4500)}
-async function inviter(id){if(!id)return "the Stinge team";if(!(id in L.names))L.names[id]=await API.inviterName(id);return L.names[id]}
+async function inviter(id){if(!id)return "the Pourr team";if(!(id in L.names))L.names[id]=await API.inviterName(id);return L.names[id]}
 const upsert=(arr,o)=>{const i=arr.findIndex(x=>x.id===o.id);if(i<0)arr.push(o);else arr[i]=o;return o};
 const one=x=>Array.isArray(x)?x[0]:x;
 function mapInvestor(r,by){const d=one(r.investor_details)||r;
-  return {id:r.id,name:r.name,kind:d.kind||"Angel",min:d.min_check||0,max:d.max_check||0,stages:d.stages||[],sectors:d.sectors||[],city:r.city||"",bio:r.bio||"",looks:d.looks_for||"",edu:r.edu||[],jobs:r.jobs||[],by:by||r.invited_by_name||"the Stinge team",likes:false}}
+  return {id:r.id,name:r.name,kind:d.kind||"Angel",min:d.min_check||0,max:d.max_check||0,stages:d.stages||[],sectors:d.sectors||[],city:r.city||"",bio:r.bio||"",looks:d.looks_for||"",edu:r.edu||[],jobs:r.jobs||[],by:by||r.invited_by_name||"the Pourr team",likes:false}}
 async function liveStartup(id){
   const r=await API.startup(id);if(r.error||!r.data)return null;const st=r.data;
   const mem=(st.startup_members||[]).filter(m=>m.profiles);
@@ -597,7 +597,7 @@ async function liveStartup(id){
   const ids=[];
   for(const m of mem){const q=m.profiles;ids.push(q.id);
     upsert(PEOPLE,{id:q.id,name:q.name,role:m.member_title||q.title||"Founder",startup:st.id,city:q.city||st.city||"",bio:q.bio||"",edu:q.edu||[],jobs:q.jobs||[],by:await inviter(q.invited_by)})}
-  return upsert(STARTUPS,{id:st.id,name:st.name,line:st.line||"",stage:st.stage,raise:st.raise_amount||0,sectors:st.sectors||[],city:st.city||"",traction:st.traction||"",web:st.website||"",people:ids,by:owner?await inviter(owner.profiles.invited_by):"the Stinge team",likes:false});
+  return upsert(STARTUPS,{id:st.id,name:st.name,line:st.line||"",stage:st.stage,raise:st.raise_amount||0,sectors:st.sectors||[],city:st.city||"",traction:st.traction||"",web:st.website||"",people:ids,by:owner?await inviter(owner.profiles.invited_by):"the Pourr team",likes:false});
 }
 async function liveLoadMe(p){
   L.profile=p;S.role=p.role;S.admin=!!p.is_admin;applyAdmin();
@@ -663,7 +663,7 @@ function readWhen(){
   $("cErr").textContent="";return d}
 function signErr(e){e=String(e||"");
   if(/rate limit/i.test(e))return "We've sent too many sign-in emails this hour. Please try again in a bit.";
-  if(/not authorized/i.test(e))return "Stinge can't email that address yet. We're still in a small pilot, so ask whoever invited you to get you added.";
+  if(/not authorized/i.test(e))return "Pourr can't email that address yet. We're still in a small pilot, so ask whoever invited you to get you added.";
   return e}
 // Demo only: the sample profile says yes a few seconds after you ask.
 function demoAccept(m){const c=m.coffee;setTimeout(()=>{if(m.coffee!==c||c.ok)return;c.ok=true;save();
@@ -951,12 +951,12 @@ const PF={
 const PP=[["name","Your name","text","",1],["title","Your title (like CEO or CTO)","text"],["city","Based in","text"],["bio","About you","textarea","full"],["edu","Education (optional, one per line: School, degree, year)","textarea","full"],["jobs","Past jobs (optional, one per line: Role, company)","textarea","full"]];
 const lnz=v=>String(v||"").split("\n").map(x=>x.trim()).filter(Boolean);
 const normWeb=v=>{v=String(v||"").trim();if(!v)return "";if(!/^https?:\/\//i.test(v))v="https://"+v;return v};
-function mePerson(){const m=S.me.person;return {id:"me",name:m.name||S.acct.user||"You",role:m.title||"Founder",city:m.city||S.me.founder.city||"",bio:m.bio||"",edu:lnz(m.edu),jobs:lnz(m.jobs),by:S.invBy||"the Stinge team",startup:"mine"}}
+function mePerson(){const m=S.me.person;return {id:"me",name:m.name||S.acct.user||"You",role:m.title||"Founder",city:m.city||S.me.founder.city||"",bio:m.bio||"",edu:lnz(m.edu),jobs:lnz(m.jobs),by:S.invBy||"the Pourr team",startup:"mine"}}
 function meObj(role){
   const m=S.me[role];
   const ln=v=>String(v||"").split("\n").map(x=>x.trim()).filter(Boolean);
-  if(role==="founder"){const me=mePerson();return {id:"mine",web:normWeb(m.web),by:S.invBy||"the Stinge team",name:m.name||"Your startup",line:m.line||"",stage:m.stage||"Pre-seed",raise:+m.raise||0,city:m.city||"",sectors:list(m.sectors),team:[[me.name+" (you)",me.role,"me"]].concat(String(m.team||"").split("\n").map(l=>l.split(",")).filter(x=>x[0].trim()).map(x=>[x[0].trim(),x.slice(1).join(",").trim()])),traction:m.traction||""}}
-  return {edu:ln(m.edu),jobs:ln(m.jobs),by:S.invBy||"the Stinge team",name:m.name||"Your name",kind:m.kind||"Angel",min:+m.min||0,max:+m.max||0,stages:list(m.stages),sectors:list(m.sectors),city:m.city||"",bio:m.bio||"",looks:m.looks||""};
+  if(role==="founder"){const me=mePerson();return {id:"mine",web:normWeb(m.web),by:S.invBy||"the Pourr team",name:m.name||"Your startup",line:m.line||"",stage:m.stage||"Pre-seed",raise:+m.raise||0,city:m.city||"",sectors:list(m.sectors),team:[[me.name+" (you)",me.role,"me"]].concat(String(m.team||"").split("\n").map(l=>l.split(",")).filter(x=>x[0].trim()).map(x=>[x[0].trim(),x.slice(1).join(",").trim()])),traction:m.traction||""}}
+  return {edu:ln(m.edu),jobs:ln(m.jobs),by:S.invBy||"the Pourr team",name:m.name||"Your name",kind:m.kind||"Angel",min:+m.min||0,max:+m.max||0,stages:list(m.stages),sectors:list(m.sectors),city:m.city||"",bio:m.bio||"",looks:m.looks||""};
 }
 
 const COLORS=["#047f86","#1d5cff","#07875a","#7a3cff","#c2410c","#be123c","#334155"];
@@ -1054,10 +1054,10 @@ function applyDark(){document.documentElement.classList.toggle("dark",!!S.dark)}
 
 const INFO={
  tips:["Safe Coffee Chat Tips",`<ul><li>Meet somewhere public, like a busy café, or start with a video call.</li><li>Tell a friend where you're going and when.</li><li>Check the person is real first: look them up and ask for a company email or LinkedIn.</li><li>Never send money, passwords, ID or bank details, before or after a meeting.</li><li>You can leave anytime. Always trust your gut.</li><li>Report anyone who breaks the Terms of Service.</li></ul>`],
- faq:["FAQ",`<h3>Who can join?</h3><p>Anyone 18 or older with an invite from a current member. Someone has to vouch for you!</p><h3>How many likes do I get?</h3><p>10 a week, refreshed every Monday at midnight Pacific time (San Francisco). Choose wisely!</p><h3>When does a coffee chat unlock?</h3><p>Once you've each sent at least 3 messages of 20 or more characters. Real conversation first, then coffee!</p><h3>Does Stinge handle investments?</h3><p>No. Stinge only makes introductions. It doesn't sell securities, hold money or take a fee from any deal.</p><h3>Does it cost anything?</h3><p>The demo is free! Pricing for a real version hasn't been decided yet.</p>`],
- trust:["Trust & Safety",`<p>Stinge only works if people can trust each other. That means:</p><ul><li><b>No false information.</b> Fake identities, made-up traction and false accredited-investor claims break the Terms of Service.</li><li><b>Invite-only.</b> Every member is vouched for by someone already on Stinge.</li><li><b>Talk before meeting.</b> Coffee chats unlock only after a real conversation.</li><li><b>Report and block.</b> A real version would let you report or block anyone, and review every report.</li></ul><p class="small">Some of these, like reporting and identity checks, are planned and aren't in the demo yet.</p>`],
- privacy:["Privacy",`<p>This is a demo, so here's exactly what happens to your data:</p><ul><li>Everything you enter is saved only in this browser, on this device. Nothing is sent to a server.</li><li>Your password is never saved, not even in the browser.</li><li>"Reset the demo" on How it works deletes everything.</li></ul><p class="small">A real version of Stinge would need a full privacy policy, reviewed by a lawyer, before anyone signs up.</p>`],
- invest:["Not Investment Advice",`<p>Stinge helps founders and investors meet. Nothing on Stinge is an offer to sell or buy securities, or investment, legal or tax advice.</p><p>Profiles are written by members and aren't checked by Stinge in this demo. Do your own research and talk to your own advisers before investing.</p>`]
+ faq:["FAQ",`<h3>Who can join?</h3><p>Anyone 18 or older with an invite from a current member. Someone has to vouch for you!</p><h3>How many likes do I get?</h3><p>10 a week, refreshed every Monday at midnight Pacific time (San Francisco). Choose wisely!</p><h3>When does a coffee chat unlock?</h3><p>Once you've each sent at least 3 messages of 20 or more characters. Real conversation first, then coffee!</p><h3>Does Pourr handle investments?</h3><p>No. Pourr only makes introductions. It doesn't sell securities, hold money or take a fee from any deal.</p><h3>Does it cost anything?</h3><p>The demo is free! Pricing for a real version hasn't been decided yet.</p>`],
+ trust:["Trust & Safety",`<p>Pourr only works if people can trust each other. That means:</p><ul><li><b>No false information.</b> Fake identities, made-up traction and false accredited-investor claims break the Terms of Service.</li><li><b>Invite-only.</b> Every member is vouched for by someone already on Pourr.</li><li><b>Talk before meeting.</b> Coffee chats unlock only after a real conversation.</li><li><b>Report and block.</b> A real version would let you report or block anyone, and review every report.</li></ul><p class="small">Some of these, like reporting and identity checks, are planned and aren't in the demo yet.</p>`],
+ privacy:["Privacy",`<p>This is a demo, so here's exactly what happens to your data:</p><ul><li>Everything you enter is saved only in this browser, on this device. Nothing is sent to a server.</li><li>Your password is never saved, not even in the browser.</li><li>"Reset the demo" on How it works deletes everything.</li></ul><p class="small">A real version of Pourr would need a full privacy policy, reviewed by a lawyer, before anyone signs up.</p>`],
+ invest:["Not Investment Advice",`<p>Pourr helps founders and investors meet. Nothing on Pourr is an offer to sell or buy securities, or investment, legal or tax advice.</p><p>Profiles are written by members and aren't checked by Pourr in this demo. Do your own research and talk to your own advisers before investing.</p>`]
 };
 function openInfo(k){const [t,b]=INFO[k];$("iT").textContent=t;$("iB").innerHTML=b;$("info").classList.remove("hide");$("iClose").focus()}
 function openTerms(){$("terms").classList.remove("hide");$("tClose").focus()}
@@ -1196,7 +1196,7 @@ function start(d){
     if(e.key==="ArrowLeft")$("pass")?.click();
     if(e.key==="ArrowRight")$("like")?.click();
   });
-  if(LIVE){S.admin=false;applyAdmin();liveBoot().catch(()=>showGate("sign","Couldn't reach Stinge. Check your connection and try again."));API.onAuth(ses=>{if(ses&&!L.uid)liveBoot()});return}
+  if(LIVE){S.admin=false;applyAdmin();liveBoot().catch(()=>showGate("sign","Couldn't reach Pourr. Check your connection and try again."));API.onAuth(ses=>{if(ses&&!L.uid)liveBoot()});return}
   if(S.joined)showApp();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

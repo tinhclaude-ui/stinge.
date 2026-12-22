@@ -1,6 +1,6 @@
-# Stinge backend (phase 2)
+# Pourr backend (phase 2)
 
-The backend is a **Supabase** project: a hosted Postgres database with sign-in built in. Everything Stinge needs to store and every rule that matters lives in [`supabase/schema.sql`](../supabase/schema.sql):
+The backend is a **Supabase** project: a hosted Postgres database with sign-in built in. Everything Pourr needs to store and every rule that matters lives in [`supabase/schema.sql`](../supabase/schema.sql):
 
 | Part | What it does |
 |---|---|
@@ -39,7 +39,7 @@ The tests use a small stand-in for Supabase Auth (`supabase/tests/local_auth_stu
 
 1. **Create a Supabase account and project** at supabase.com. The Free plan is enough for a pilot. Two catches: free projects **pause after a week with little activity** (you resume them from the dashboard), and you get 2 active free projects.
 2. **Load the schema.** In the project, open **SQL Editor**, paste all of `supabase/schema.sql` and click **Run**. Run it only once on a new project.
-3. **Turn on email sign-in.** Go to **Authentication → Providers → Email** and make sure it's on. Stinge signs people in with an emailed link, so there are no passwords to store.
+3. **Turn on email sign-in.** Go to **Authentication → Providers → Email** and make sure it's on. Pourr signs people in with an emailed link, so there are no passwords to store.
 4. **Set the site address.** Under **Authentication → URL Configuration**, set **Site URL** to the GitHub Pages address (for example `https://tinhclaude-ui.github.io/stinge./`), and add it under **Redirect URLs**.
 5. **Turn on live chat.** In **Database → Publications** (or the table's Realtime switch), enable Realtime for the `messages` table.
 6. **Connect the site.** Copy `js/config.example.js` to `js/config.js` and paste in the **Project URL** and the **anon / publishable key** from **Project Settings → API**. That key is meant to be public. **Never** put the `service_role` / secret key in the site or on GitHub.
@@ -48,7 +48,7 @@ The tests use a small stand-in for Supabase Auth (`supabase/tests/local_auth_stu
    insert into public.profiles (id, role, name, is_admin, tos_accepted_at)
    select id, 'founder', 'Tinh Nguyen', true, now() from auth.users where email = 'YOUR-EMAIL';
 
-   -- First invite codes, from "the Stinge team":
+   -- First invite codes, from "the Pourr team":
    insert into public.invites (code) values ('STG-BOS-0001'), ('STG-BOS-0002'), ('STG-BOS-0003');
    ```
    After this, admins can make more codes from the site (`StingeAPI.adminMakeInvites`).
