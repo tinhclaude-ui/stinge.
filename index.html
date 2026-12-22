@@ -656,6 +656,10 @@ function readWhen(){
   if(d.getMonth()!==mo-1)return err("That day doesn't exist in that month.");
   if(d<=new Date())return err("Pick a time in the future.");
   $("cErr").textContent="";return d}
+function signErr(e){e=String(e||"");
+  if(/rate limit/i.test(e))return "We've sent too many sign-in emails this hour. Please try again in a bit.";
+  if(/not authorized/i.test(e))return "Stinge can't email that address yet. We're still in a small pilot, so ask whoever invited you to get you added.";
+  return e}
 // Demo only: the sample profile says yes a few seconds after you ask.
 function demoAccept(m){const c=m.coffee;setTimeout(()=>{if(m.coffee!==c||c.ok)return;c.ok=true;save();
   if(!$("matches").classList.contains("hide"))renderMatches();toast(byId(m.id).name+" accepted your coffee chat! ☕")},4000)}
@@ -1134,7 +1138,7 @@ function start(d){
   $("signForm").onsubmit=e=>{e.preventDefault();const em=$("sEmail").value.trim();
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){$("signMsg").textContent="Enter a valid email address.";return}
     $("signMsg").textContent="Sending…";
-    API.signIn(em).then(r=>{$("signMsg").textContent=r.error?r.error:"Check your email! We sent a sign-in link to "+em+". Open it on this device."})};
+    API.signIn(em).then(r=>{$("signMsg").textContent=r.error?signErr(r.error):"Check your email! We sent a sign-in link to "+em+". Open it on this device."})};
   $("gateForm").onsubmit=e=>{e.preventDefault();
     const code=$("code").value.trim().toUpperCase();
     const role=$("ri").checked?"investor":"founder";
