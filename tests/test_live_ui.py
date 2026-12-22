@@ -27,7 +27,11 @@ with sync_playwright() as p:
         if clock: pg.clock.install()
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.route("**/supabase.js", lambda r: r.fulfill(status=200, content_type="text/javascript", body="window.supabase={createClient(){return {}}}"))
-        if mock: pg.route("**/js/api.js", lambda r: r.fulfill(status=200, content_type="text/javascript", body=MOCK))
+        if mock == "real-config":
+            pg.route("**/js/api.js", lambda r: r.fulfill(status=200, content_type="text/javascript", body=MOCK))
+        elif mock:
+            pg.route("**/js/api.js", lambda r: r.fulfill(status=200, content_type="text/javascript", body=MOCK))
+            pg.route("**/js/config.js", lambda r: r.fulfill(status=200, content_type="text/javascript", body='window.STINGE_CONFIG={url:"https://example.supabase.co",anonKey:"test",live:true};'))
         else: pg.route("**/js/config.js", lambda r: r.fulfill(status=404, body=""))
         pg.goto(BASE + qs); pg.wait_for_timeout(400)
         return pg, errs
@@ -36,6 +40,14 @@ with sync_playwright() as p:
     pg, errs = page(mock=False)
     check("demo gate shows the DEMO-BOS hint", pg.is_visible("text=Use the code DEMO-BOS"))
     check("no sign-in form in demo", not pg.is_visible("#signForm"))
+    check("no errors", not errs, errs)
+
+    print("Repo's config.js (live: false) gives everyone the demo")
+    pg, errs = page(mock="real-config")
+    check("demo gate with DEMO-BOS", pg.is_visible("text=Use the code DEMO-BOS"))
+    check("no email sign-in", not pg.is_visible("#signForm"))
+    pg.fill("#code", "DEMO-BOS"); pg.check("#tos"); pg.click("#gateForm button[type=submit]"); pg.wait_for_timeout(300)
+    check("DEMO-BOS opens the demo", pg.is_visible("#app") and pg.is_visible("#roleSel"))
     check("no errors", not errs, errs)
 
     print("Signed out")

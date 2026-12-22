@@ -4,10 +4,11 @@ An app that connects startups with investors, and a bit less romantic than hinge
 
 Stinge is an invite-only matching app for startup founders and investors. Founders see an investor's type, check size, stages and sectors. Investors see the startup and the team behind it. Both sides like or pass, and each gets 10 likes a week. A match opens a chat, and a coffee chat unlocks only after both people have had a real conversation.
 
-This repo holds the site and its backend (Supabase). The page runs in two modes:
+This repo holds the site and its backend (Supabase).
 
-- **Live:** when `js/config.js` is there (it is in this repo), the GitHub Pages site uses real accounts. You sign in with an emailed link, join with an invite code, and likes, matches and chats are saved in the database. See [docs/BACKEND.md](docs/BACKEND.md) for setup.
-- **Demo:** add `#demo` to the end of the address (or open it anywhere `js/config.js` can't load, like the Claude preview) for the offline demo with fictional profiles. Nothing gets sent to anyone.
+**Right now the site runs the demo for everyone.** Real accounts are switched off until Stoffee has its own domain and email sender. Use the code **DEMO-BOS** to get in. Every profile is fictional and nothing gets sent to anyone.
+
+The backend is built and tested but parked. To turn real accounts back on, set `live: true` in `js/config.js` (see [docs/BACKEND.md](docs/BACKEND.md)). Then people sign in with an emailed link and join with an invite code, and `#demo` at the end of the address still opens the demo.
 
 ## Run the demo
 

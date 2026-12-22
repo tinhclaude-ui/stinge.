@@ -26,6 +26,15 @@ python3 supabase/tests/run_tests.py -h <host> -p <port> -U postgres
 
 The tests use a small stand-in for Supabase Auth (`supabase/tests/local_auth_stub.sql`). They haven't been run against a real Supabase project yet. That's step 6 below.
 
+## On/off switch
+
+`js/config.js` has `live: false` right now, so the site runs only the offline demo (code DEMO-BOS). Nothing in Supabase is deleted: the tables, your admin profile and the team invite codes stay. Before switching `live` back to `true`:
+
+1. Buy the domain and point the site at it.
+2. In Supabase, set **Site URL** and **Redirect URLs** (Authentication → URL Configuration) to the new address.
+3. Connect Brevo (Authentication → SMTP Settings) with a sender on the new domain, using a freshly generated SMTP key.
+4. Free projects pause after a week with little activity. If it's paused, resume it from the dashboard.
+
 ## Setting it up (about 15 minutes)
 
 1. **Create a Supabase account and project** at supabase.com. The Free plan is enough for a pilot. Two catches: free projects **pause after a week with little activity** (you resume them from the dashboard), and you get 2 active free projects.
