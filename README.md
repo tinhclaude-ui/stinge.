@@ -33,7 +33,7 @@ Open `index.html` in any browser. There's no build step and nothing to install.
 - You must agree to the Terms of Service to join. They include a rule against falsifying any information.
 - Send at least 3 messages of 20+ characters. The demo replies for the sample profile, and once you've sent 3 messages the coffee chat unlocks.
 
-Every profile is a fictional sample. The demo starts over every time you refresh the page: back to the invite screen, with every sample profile, 10 likes and no matches. Only dark mode and admin mode are remembered.
+Every profile is a fictional sample. The demo starts over every time you refresh the page: back to the invite screen, with every sample profile, 10 likes and no matches. Only dark mode, admin mode and the sound setting are remembered.
 
 ## Phase 1 rules (as built)
 

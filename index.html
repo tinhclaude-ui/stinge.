@@ -193,6 +193,11 @@ body:not(.admin) .adm{display:none!important}
 .send{display:flex;gap:8px}
 .coffee{border:2px solid var(--pop);border-radius:18px;padding:16px;display:grid;gap:10px}
 .coffee.ok{background:var(--pop);color:#fff;border-color:var(--pop)}
+.coffee.yes{background:linear-gradient(135deg,#6b3f22,#b9783f 60%,#d9a15e);border-color:#8a552d;box-shadow:0 10px 30px rgba(140,85,45,.28)}
+.coffee.yes.pop{animation:cpop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes cpop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9999}
+@media (prefers-reduced-motion:reduce){.coffee.yes.pop{animation:none}}
 @media(max-width:820px){#matches{grid-template-columns:1fr}}
 </style>
 <style>
@@ -332,6 +337,7 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
       <label class="chk"><input type="checkbox" id="nMatch">New matches</label>
       <label class="chk"><input type="checkbox" id="nMsg">New messages</label>
       <label class="chk"><input type="checkbox" id="nCoffee">Coffee chat reminders</label>
+      <label class="chk"><input type="checkbox" id="nSound">Celebration sound when a coffee chat is accepted</label>
       <p class="small" style="margin:0">Heads up: the demo doesn't send notifications. These switches just show how it would work.</p>
     </div>
     <form class="sbox wide" id="ppForm" novalidate>
@@ -564,8 +570,8 @@ function load(d){
   let s=d&&d.S;
   if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){s=null}
     // The demo starts over on every refresh: back to the invite screen with all
-    // sample profiles, 10 likes and no matches. Only dark mode and admin mode are kept.
-    if(!LIVE&&s)s={dark:s.dark,admin:s.admin};}
+    // sample profiles, 10 likes and no matches. Only dark mode, admin mode and the sound setting are kept.
+    if(!LIVE&&s)s={dark:s.dark,admin:s.admin,sound:s.sound};}
   S=Object.assign(fresh(),s||{});
   if(!Array.isArray(S.f.kind)||!Array.isArray(S.f.sector))S.f={kind:[],sector:[],num:"All"};
   for(const k of ["acct","notif","me","pic"])S[k]=Object.assign(fresh()[k],S[k]||{});
@@ -666,9 +672,29 @@ function signErr(e){e=String(e||"");
   if(/not authorized/i.test(e))return "Pourr can't email that address yet. We're still in a small pilot, so ask whoever invited you to get you added.";
   return e}
 // Demo only: the sample profile says yes a few seconds after you ask.
-function demoAccept(m){const c=m.coffee;setTimeout(()=>{if(m.coffee!==c||c.ok)return;c.ok=true;save();
-  if(!$("matches").classList.contains("hide"))renderMatches();toast(byId(m.id).name+" accepted your coffee chat! ☕")},4000)}
-async function liveCoffee(m){const r=await API.coffee(m.matchId);if(r.error)return;const c=(r.data||[]).find(x=>x.status==="pending"||x.status==="accepted");m.coffee=c?{id:c.id,status:c.status,place:c.place,d:c.proposed_at,mine:c.requested_by===L.uid,where:{cafe:"A public café",coworking:"A coworking space lobby",video:"Video call"}[c.place],when:new Date(c.proposed_at).toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}:null}
+function demoAccept(m){const c=m.coffee;setTimeout(()=>{if(m.coffee!==c||c.ok)return;c.ok=true;save();m.justYes=true;
+  if(!$("matches").classList.contains("hide"))renderMatches();m.justYes=false;toast(byId(m.id).name+" accepted your coffee chat! ☕");celebrate()},4000)}
+// Celebration when the other person accepts: a short chime and confetti.
+let AC=null;
+function primeSound(){try{if(S.sound===false)return;AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}}
+function chime(){if(S.sound===false)return;try{primeSound();if(!AC)return;const t=AC.currentTime+.02;
+  [523.25,659.25,783.99,1046.5].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),at=t+i*.1;o.type="triangle";o.frequency.value=f;
+    g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(.16,at+.02);g.gain.exponentialRampToValueAtTime(.0001,at+.7);
+    o.connect(g);g.connect(AC.destination);o.start(at);o.stop(at+.75)})}catch(e){}}
+function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const c=document.createElement("canvas");c.id="confetti";document.body.appendChild(c);const x=c.getContext("2d"),dpr=Math.min(devicePixelRatio||1,2);
+  const W=c.width=innerWidth*dpr,H=c.height=innerHeight*dpr;const cols=["#047f86","#14c2c2","#b9783f","#d9a15e","#f3e3c3","#6b3f22"];
+  const box=document.querySelector("#chat .coffee.yes"),b=box&&box.getBoundingClientRect(),inView=b&&b.top>0&&b.top<innerHeight;
+  const ox=inView?(b.left+b.width/2)*dpr:W/2,oy=inView?(b.top+20)*dpr:H*.3,spread=inView?b.width*dpr*.8:W*.6;
+  const P=Array.from({length:140},()=>({x:ox+(Math.random()-.5)*spread,y:oy+Math.random()*20*dpr,vx:(Math.random()-.5)*14*dpr,vy:(-8-Math.random()*10)*dpr,
+    r:(4+Math.random()*5)*dpr,a:Math.random()*6.28,va:(Math.random()-.5)*.3,col:cols[Math.random()*cols.length|0],sq:Math.random()<.5}));
+  const t0=performance.now();(function f(now){const el=now-t0;x.clearRect(0,0,W,H);x.globalAlpha=Math.max(0,1-Math.max(0,el-1800)/900);
+    for(const p of P){p.vy+=.35*dpr;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.col;
+      if(p.sq)x.fillRect(-p.r,-p.r*.6,p.r*2,p.r*1.2);else{x.beginPath();x.arc(0,0,p.r*.7,0,6.28);x.fill()}x.restore()}
+    if(el<2700)requestAnimationFrame(f);else c.remove()})(t0)}
+function celebrate(){chime();confetti()}
+async function liveCoffee(m){const was=m.coffee;const r=await API.coffee(m.matchId);if(r.error)return;
+  setTimeout(()=>{const n=m.coffee;if(was&&was.mine&&was.status==="pending"&&n&&n.id===was.id&&n.status==="accepted"){m.justYes=true;if(!$("matches").classList.contains("hide"))renderMatches();m.justYes=false;toast("Your coffee chat was accepted! ☕");celebrate()}},0);const c=(r.data||[]).find(x=>x.status==="pending"||x.status==="accepted");m.coffee=c?{id:c.id,status:c.status,place:c.place,d:c.proposed_at,mine:c.requested_by===L.uid,where:{cafe:"A public café",coworking:"A coworking space lobby",video:"Video call"}[c.place],when:new Date(c.proposed_at).toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}:null}
 async function liveOpenChat(m){
   await Promise.all([liveMsgs(m),liveCoffee(m)]);
   if(!L.subs[m.matchId])L.subs[m.matchId]=API.listen(m.matchId,row=>{if(!m.msgs.find(x=>x.k===row.id)){m.msgs.push({k:row.id,me:row.sender===L.uid,t:row.body});liveCoffee(m).then(()=>{if(!$("matches").classList.contains("hide")&&S.open===m.id)renderMatches()})}});
@@ -827,7 +853,7 @@ function renderMatches(){
     $("goD").onclick=()=>setTab("discover");return;
   }
   if(!mine.find(m=>m.id===S.open))S.open=mine[0].id;
-  $("mlist").innerHTML=mine.map(m=>{const p=byId(m.id);return `<button type="button" data-id="${p.id}" aria-current="${p.id===S.open}"><span class="av">${esc(initials(p.name))}</span><span><b>${esc(p.name)}</b><br><span class="small">${m.pinned?'<span class="pin">Pinned</span> ':""}${m.coffee?"Coffee chat set":m.msgs.length?m.msgs.length+" messages":"New match"}</span></span></button>`}).join("");
+  $("mlist").innerHTML=mine.map(m=>{const p=byId(m.id);return `<button type="button" data-id="${p.id}" aria-current="${p.id===S.open}"><span class="av">${esc(initials(p.name))}</span><span><b>${esc(p.name)}</b><br><span class="small">${m.pinned?'<span class="pin">Pinned</span> ':""}${m.coffee?((m.coffee.ok||m.coffee.status==="accepted")?"Coffee chat set":LIVE&&m.coffee.status==="pending"&&!m.coffee.mine?"Wants to meet!":"Coffee chat requested"):m.msgs.length?m.msgs.length+" messages":"New match"}</span></span></button>`}).join("");
   $("mlist").querySelectorAll("button").forEach(b=>{b.onclick=()=>{RESCH=null;S.open=b.dataset.id;save();renderMatches()};b.oncontextmenu=e=>{e.preventDefault();openMenu(b.dataset.id,e)};let hold;b.ontouchstart=e=>{const t=e.touches[0];b._held=false;hold=setTimeout(()=>{b._held=true;openMenu(b.dataset.id,{clientX:t.clientX,clientY:t.clientY})},550)};b.ontouchmove=()=>clearTimeout(hold);b.ontouchend=e=>{clearTimeout(hold);if(b._held){e.preventDefault();b._held=false}}});
   const m=mine.find(x=>x.id===S.open),p=byId(m.id),c=counts(m);
   const keep=$("sText")&&$("chat").dataset.for===m.id?$("sText").value:"";
@@ -840,11 +866,11 @@ function renderMatches(){
   if(RESCH===m.id&&m.coffee){
     coffee=cForm(LIVE&&!m.coffee.mine&&m.coffee.status==="pending"?"Suggest another time":"Pick a new time","Send new time",`<button type="button" id="rsKeep">Keep ${LIVE&&!m.coffee.mine&&m.coffee.status==="pending"?"their":"the current"} plan</button>`);
   }else if(LIVE&&m.coffee){const cw=m.coffee;
-    coffee=cw.status==="accepted"?`<div class="coffee ok"><b>Coffee chat set!</b><span>${esc(cw.where)} · ${esc(cw.when)}</span><span class="small" style="color:#fff">Meet somewhere public, tell a friend where you're going, and never send money or documents.</span>${tools("Cancel coffee chat")}</div>`
+    coffee=cw.status==="accepted"?`<div class="coffee ok yes${m.justYes?" pop":""}"><b>Coffee chat set! ☕</b><span>${esc(cw.where)} · ${esc(cw.when)}</span><span class="small" style="color:#fff">Meet somewhere public, tell a friend where you're going, and never send money or documents.</span>${tools("Cancel coffee chat")}</div>`
      :cw.mine?`<div class="coffee ok"><b>Coffee chat requested!</b><span>${esc(cw.where)} · ${esc(cw.when)}</span><span class="small" style="color:#fff">Now we wait for ${esc(p.name)} to say yes.</span>${tools("Cancel request")}</div>`
      :`<div class="coffee"><b>${esc(p.name)} wants to meet!</b><span>${esc(cw.where)} · ${esc(cw.when)}</span><div class="row"><button type="button" class="mint" data-cf="accepted">Accept</button><button type="button" data-rs>Suggest another time</button><button type="button" data-cf="declined">Decline</button></div></div>`;
   }else if(m.coffee&&m.coffee.ok){
-    coffee=`<div class="coffee ok"><b>${esc(p.name)} said yes! Coffee chat set ☕</b><span>${esc(m.coffee.where)} · ${esc(m.coffee.when)}</span><span class="small" style="color:#fff">Meet somewhere public, tell a friend where you're going, and never send money or documents. (In the demo, nothing is actually sent.)</span>${tools("Cancel coffee chat")}</div>`;
+    coffee=`<div class="coffee ok yes${m.justYes?" pop":""}"><b>${esc(p.name)} said yes! Coffee chat set ☕</b><span>${esc(m.coffee.where)} · ${esc(m.coffee.when)}</span><span class="small" style="color:#fff">Meet somewhere public, tell a friend where you're going, and never send money or documents. (In the demo, nothing is actually sent.)</span>${tools("Cancel coffee chat")}</div>`;
   }else if(m.coffee){
     coffee=`<div class="coffee ok"><b>Coffee chat requested!</b><span>${esc(m.coffee.where)} · ${esc(m.coffee.when)}</span><span class="small" style="color:#fff">Now we wait for ${esc(p.name)} to say yes. When you meet, pick a public place, tell a friend where you're going, and never send money or documents. (In the demo, nothing is actually sent.)</span>${tools("Cancel request")}</div>`;
   }else if(unlocked){
@@ -880,7 +906,7 @@ function renderMatches(){
   const cf=$("cForm");
   const moving=RESCH===m.id&&m.coffee;
   if(cf){wireWhen();if(moving)fillWhen(m.coffee)}
-  if(cf)cf.onsubmit=e=>{e.preventDefault();const d=readWhen();if(!d)return;
+  if(cf)cf.onsubmit=e=>{e.preventDefault();primeSound();const d=readWhen();if(!d)return;
     if(moving&&+d===+new Date(m.coffee.d)&&$("cWhere").value===m.coffee.place){$("cErr").textContent="That's the same time and place. Change something, or keep the current plan.";return}
     const sub=cf.querySelector("button[type=submit]");sub.disabled=true;
     if(LIVE){const old=moving?m.coffee:null;
@@ -1022,7 +1048,7 @@ function renderSettings(){
   const a=S.acct;
   $("aUser").value=a.user;$("aEmail").value=a.email;$("aPhone").value=a.phone;
   $("pwState").textContent=a.pwAt?"Password last set "+a.pwAt+".":"No password set yet.";
-  $("darkT").checked=S.dark;$("nMatch").checked=S.notif.match;$("nMsg").checked=S.notif.msg;$("nCoffee").checked=S.notif.coffee;
+  $("darkT").checked=S.dark;$("nMatch").checked=S.notif.match;$("nMsg").checked=S.notif.msg;$("nCoffee").checked=S.notif.coffee;$("nSound").checked=S.sound!==false;
   $("tosState").textContent=S.tosAt?"You agreed to the Terms of Service on "+S.tosAt+".":"You haven't agreed to the Terms of Service yet.";
   const r=S.role,m=S.me[r];
   $("pfTitle").textContent=r==="founder"?"Edit your startup profile":"Edit your investor profile";
@@ -1080,6 +1106,7 @@ function bindSettings(){
     $("pwState").textContent="Password last set "+S.acct.pwAt+".";say("pwMsg",1,"Password set! (In the demo, it isn't stored anywhere.)")};
   $("darkT").onchange=()=>{S.dark=$("darkT").checked;applyDark();save()};
   [["nMatch","match"],["nMsg","msg"],["nCoffee","coffee"]].forEach(([i,k])=>$(i).onchange=()=>{S.notif[k]=$(i).checked;save()});
+  $("nSound").onchange=()=>{S.sound=$("nSound").checked;save();if(S.sound)chime()};
   $("profForm").onsubmit=e=>{e.preventDefault();
     const m=S.me[S.role];
     if(!String(m.name||"").trim())return say("pfMsg",0,"Add a name before saving.");
