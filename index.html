@@ -185,7 +185,9 @@ body:not(.admin) .adm{display:none!important}
 .unm{min-height:40px;padding:0 16px;font-size:15px;border-color:var(--line);color:var(--mute)}
 .unm:hover{border-color:#c0392b;color:#c0392b}
 .unmbox{border:2px solid #c0392b;border-radius:16px;padding:14px 16px;display:grid;gap:10px;background:light-dark(#fff3f2,#2a1513)}
-button.danger{background:#c0392b;border-color:#c0392b;color:#fff}
+button.danger{background:#c0392b;border-color:#c0392b;color:#fff}button.danger.ghost{background:transparent;color:#c0392b}
+.scroll{overflow-x:auto}#repList th,#repList td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}#repList th{color:var(--mute);font-weight:600}
+#repWhy button[aria-checked=true]{background:#c0392b;border-color:#c0392b;color:#fff}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;z-index:9;max-width:min(92vw,480px);box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .mprof{border:1.5px solid var(--line);border-radius:16px;padding:12px 16px;display:grid;gap:14px}
 .mprof[open]{padding-bottom:16px}
@@ -343,6 +345,10 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
       <h3>Session</h3>
       <button type="button" id="signOut" style="justify-self:start">Sign out</button>
       <button type="button" id="admOff" class="hide" style="justify-self:start">Turn off admin mode</button>
+    </div>
+    <div class="sbox wide adm">
+      <h3>Reports (admin only)</h3>
+      <div id="repList"></div>
       <p class="small" style="margin:0">Leaving so soon? Signing out keeps your demo data. "Reset the demo" on How it works clears everything.</p>
     </div>
   </div>
@@ -684,7 +690,16 @@ function renderMatches(){
     coffee=`<div class="coffee"><b>Coffee chat: almost there!</b><span class="small">Keep the conversation going. It unlocks once you've each sent ${NEED} messages of ${MINLEN}+ characters. You: ${Math.min(c.me,NEED)}/${NEED} · ${esc(p.name)}: ${Math.min(c.them,NEED)}/${NEED}</span><div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div>`;
   }
   $("chat").innerHTML=`<div class="chead"><h2 style="font-size:28px">${esc(p.name)}</h2><button type="button" class="unm" id="unmBtn">Unmatch</button></div>
-   <div class="unmbox hide" id="unmBox" role="alertdialog" aria-labelledby="unmQ"><p id="unmQ" style="margin:0"><b>Unmatch ${esc(p.name)}?</b> This ends the conversation for both of you. You won't see each other in Matches again, and it can't be undone.</p><div class="row"><button type="button" class="danger" id="unmYes">Unmatch</button><button type="button" id="unmNo">Keep talking</button></div></div>
+   <div class="unmbox hide" id="unmBox" role="alertdialog" aria-labelledby="unmQ"><p id="unmQ" style="margin:0"><b>Unmatch ${esc(p.name)}?</b> This ends the conversation for both of you. You won't see each other in Matches again, and it can't be undone.</p><div class="row"><button type="button" class="danger" id="unmYes">Unmatch</button><button type="button" class="danger ghost" id="unmRep">Unmatch and report</button><button type="button" id="unmNo">Keep talking</button></div>
+     <form id="repForm" class="hide" novalidate style="display:grid;gap:10px">
+       <p style="margin:0;font-weight:600">What happened?</p>
+       <div class="chips" id="repWhy" role="radiogroup" aria-label="Reason">${REASONS.map(([v,l])=>`<button type="button" role="radio" aria-checked="false" data-v="${v}">${l}</button>`).join("")}</div>
+       <label for="repTxt">Anything else we should know? (optional)</label>
+       <textarea id="repTxt" rows="3" maxlength="2000"></textarea>
+       <p id="repMsg" class="msgbad" aria-live="polite"></p>
+       <div class="row"><button type="submit" class="danger">Unmatch and send report</button><button type="button" id="repBack">Back</button></div>
+       <p class="small" style="margin:0">Reports are private. ${esc(p.name)} won't know who reported them. If you're in danger, call 911.</p>
+     </form></div>
    <details class="mprof" open><summary>${m.role==="founder"?esc(p.kind)+" profile":"Startup profile"}</summary><div class="mpb">${m.role==="investor"?`<p style="margin:0">${esc(p.line)}</p>`:""}${detail(p,m.role)}</div></details>
    <div class="msgs" id="msgs">${m.msgs.length?m.msgs.map(x=>`<div class="msg${x.me?" me":""}">${esc(x.t)}</div>`).join(""):'<p class="small" style="margin:0">Say hello with a real question! Quick ones like "hey" don\'t count toward unlocking coffee.</p>'}</div>
    <form class="send" id="sForm"><label for="sText" class="hide">Message</label><input id="sText" placeholder="Write a message" autocomplete="off"><button class="solid" type="submit">Send</button></form>
@@ -703,14 +718,22 @@ function renderMatches(){
   $("unmBtn").onclick=()=>{$("unmBox").classList.remove("hide");$("unmNo").focus()};
   $("unmNo").onclick=()=>{$("unmBox").classList.add("hide");$("unmBtn").focus()};
   $("unmYes").onclick=()=>unmatch(m.id);
+  $("unmRep").onclick=()=>{$("repForm").classList.remove("hide");$("unmRep").classList.add("hide");$("unmYes").classList.add("hide");$("repWhy").querySelector("button").focus()};
+  $("repBack").onclick=()=>{$("repForm").classList.add("hide");$("unmRep").classList.remove("hide");$("unmYes").classList.remove("hide")};
+  let why="";
+  $("repWhy").querySelectorAll("button").forEach(b=>b.onclick=()=>{why=b.dataset.v;$("repWhy").querySelectorAll("button").forEach(x=>x.setAttribute("aria-checked",x===b));$("repMsg").textContent=""});
+  $("repForm").onsubmit=e=>{e.preventDefault();if(!why){$("repMsg").textContent="Pick what happened so our team knows what to look for.";return}
+    (S.reports=S.reports||[]).push({who:byId(m.id).name,reason:why,details:$("repTxt").value.trim().slice(0,2000),at:new Date().toLocaleString(),status:"open"});
+    unmatch(m.id,"You unmatched and sent a report. Thank you, our team will review it.")};
 }
-function unmatch(id){
+const REASONS=[["fake_profile","Fake profile"],["false_information","False information"],["harassment","Harassment"],["scam","Scam or asked for money"],["spam","Spam"],["other","Something else"]];
+function unmatch(id,msg){
   const m=S.matches.find(x=>x.id===id&&x.role===S.role);if(!m)return;
   const name=byId(id).name;
   S.matches=S.matches.filter(x=>x!==m);
   if(S.open===id)S.open=null;
   save();renderMeter();renderMatches();closeMenu();
-  const t=$("toast");t.textContent="You unmatched with "+name+". The conversation has ended.";t.classList.remove("hide");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add("hide"),4000);
+  const t=$("toast");t.textContent=msg||("You unmatched with "+name+". The conversation has ended.");t.classList.remove("hide");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add("hide"),4000);
 }
 function openMenu(id,e){
   const m=S.matches.find(x=>x.id===id&&x.role===S.role);if(!m)return;
@@ -801,7 +824,11 @@ function renderPrev(){
     $("pfPrev").innerHTML=`<div class="top"><span class="small" style="color:#fff">Startup</span><h2>${esc(p.name)}</h2>${p.line?`<p style="margin:6px 0 0">${esc(p.line)}</p>`:""}</div><div class="bd">${detail(p,"investor")}</div>`;return}
   $("pfPrev").innerHTML=`<div class="top row" style="gap:16px;align-items:center">${picHTML("md",p.name)}<div><span class="small" style="color:#fff">${esc(r==="founder"?"Startup":p.kind)}</span><h2>${esc(p.name)}</h2>${r==="founder"&&p.line?`<p style="margin:6px 0 0">${esc(p.line)}</p>`:""}</div></div><div class="bd">${detail(p,other)}</div>`;
 }
+function renderReports(){const r=S.reports||[];
+  $("repList").innerHTML=r.length?`<div class="scroll"><table style="width:100%;min-width:560px;border-collapse:collapse"><thead><tr><th align="left">When</th><th align="left">About</th><th align="left">Reason</th><th align="left">Details</th><th align="left">Status</th></tr></thead><tbody>${r.map((x,i)=>`<tr><td>${esc(x.at)}</td><td>${esc(x.who)}</td><td>${esc((REASONS.find(y=>y[0]===x.reason)||["",x.reason])[1])}</td><td>${esc(x.details||"None")}</td><td><button type="button" data-rs="${i}">${x.status==="open"?"Mark reviewed":"Reopen"}</button></td></tr>`).join("")}</tbody></table></div>`:'<p class="small" style="margin:0">No reports yet.</p>';
+  $("repList").querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>{const x=S.reports[b.dataset.rs];x.status=x.status==="open"?"closed":"open";save();renderReports()})}
 function renderSettings(){
+  renderReports();
   renderPic();
   const a=S.acct;
   $("aUser").value=a.user;$("aEmail").value=a.email;$("aPhone").value=a.phone;
