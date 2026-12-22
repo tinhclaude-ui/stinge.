@@ -19,7 +19,8 @@ Single HTML file, sample profiles, likes, matches, chat, coffee unlock and invit
 2. Buy the domain and point the site at it.
 3. Supabase: set Site URL and Redirect URLs to the new address.
 4. Brevo: verify the domain, make a sender on it, generate a new SMTP key and paste it into Supabase.
-5. Flip `live` to `true`, sign in once and test a full match with a second account.
+5. Apply `supabase/migrations/20261222_report_reason_inappropriate_language.sql` (new report reason).
+6. Flip `live` to `true`, sign in once and test a full match with a second account.
 - Accounts with email login, using a company-domain email for founders.
 - A database for profiles, likes, matches and messages.
 - Real invite codes tied to the person who invited.

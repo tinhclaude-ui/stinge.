@@ -196,6 +196,10 @@ body:not(.admin) .adm{display:none!important}
 .coffee.yes{background:linear-gradient(135deg,#6b3f22,#b9783f 60%,#d9a15e);border-color:#8a552d;box-shadow:0 10px 30px rgba(140,85,45,.28)}
 .coffee.yes.pop{animation:cpop .6s cubic-bezier(.2,1.6,.4,1)}
 @keyframes cpop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+.pastPop{position:relative;justify-self:start;background:#fff;color:#7a1f12;border:2px solid #e0533d;border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,.15);animation:ppIn .18s ease-out}
+.pastPop::before{content:"";position:absolute;top:-8px;left:22px;width:12px;height:12px;background:#fff;border-left:2px solid #e0533d;border-top:2px solid #e0533d;transform:rotate(45deg)}
+.dt.bad input,.dt.bad select{border-color:#e0533d!important;box-shadow:0 0 0 2px rgba(224,83,61,.35)}
+@keyframes ppIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:9999}
 @media (prefers-reduced-motion:reduce){.coffee.yes.pop{animation:none}}
 @media(max-width:820px){#matches{grid-template-columns:1fr}}
@@ -423,6 +427,10 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
 </style>
 
 <style>
+#repPop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:8}
+#repPop .tbox{background:var(--bg);color:var(--ink);border-radius:20px;width:100%;display:grid;max-height:92vh;overflow:auto}
+#repPop header{padding:22px 24px 8px}#repPop .tbody{padding:4px 24px 12px}#repPop footer{padding:12px 24px 20px;border-top:1px solid var(--line)}
+#repPop.hide{display:none}
 #leave{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:8}
 #leave .tbox{background:var(--bg);color:var(--ink);border-radius:20px;width:100%;display:grid}
 #leave header{padding:20px 24px 8px}#leave .tbody{padding:4px 24px 12px}#leave footer{padding:12px 24px 20px;border-top:1px solid var(--line)}
@@ -454,6 +462,20 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
     </div>
     <footer class="row"><button type="button" class="solid" id="lvStay">Stay on Pourr</button><a id="lvGo" class="btnlike" style="border:1.5px solid var(--ink);color:var(--ink);text-decoration:none" target="_blank" rel="noopener noreferrer">Continue</a></footer>
   </div>
+</div>
+<div id="repPop" class="hide" role="dialog" aria-modal="true" aria-labelledby="rpT">
+  <form class="tbox" id="rpForm" novalidate style="max-width:520px">
+    <header><h2 id="rpT" style="font-size:28px;margin:0">Tell us what happened</h2><p class="small" id="rpWho" style="margin:6px 0 0"></p></header>
+    <div class="tbody" style="display:grid;gap:12px">
+      <div class="chips" id="rpWhy" role="radiogroup" aria-label="What happened"></div>
+      <label for="rpTxt">Anything else we should know? (optional)</label>
+      <textarea id="rpTxt" rows="3" maxlength="2000" placeholder="What did they say or do?"></textarea>
+      <label class="chk hide" id="rpUnmWrap"><input type="checkbox" id="rpUnm">Also unmatch them</label>
+      <p id="rpMsg" class="msgbad" aria-live="polite" style="margin:0"></p>
+      <p class="small" style="margin:0">Reports are private. They won't know who reported them. If you're in danger, call 911.</p>
+    </div>
+    <footer class="row"><button type="submit" class="danger">Send report</button><button type="button" id="rpCancel">Cancel</button></footer>
+  </form>
 </div>
 <div id="info" class="hide" role="dialog" aria-modal="true" aria-labelledby="iT">
   <div class="tbox">
@@ -644,7 +666,7 @@ async function liveMatches(){
 async function liveInvites(){const r=await API.myInvites();if(!r.error)S.codes=(r.data||[]).map(x=>({c:x.code,used:!!x.used_by}))}
 async function liveMsgs(m){const r=await API.messages(m.matchId);if(r.error)return toast(r.error);m.msgs=(r.data||[]).map(x=>({k:x.id,me:x.sender===L.uid,t:x.body}))}
 // The coffee chat form, used for a first request and for picking a new time.
-function cForm(title,btn,extra){return `<form class="coffee" id="cForm"><b>${title}</b><label for="cWhere">Where</label><select id="cWhere"><option value="cafe">A public café</option><option value="coworking">A coworking space lobby</option><option value="video">Video call</option></select><span class="lbl" id="cWhenL">When</span><div class="dt" role="group" aria-labelledby="cWhenL"><input id="cMo" inputmode="numeric" maxlength="2" placeholder="MM" aria-label="Month"><i>/</i><input id="cDa" inputmode="numeric" maxlength="2" placeholder="DD" aria-label="Day"><i>/</i><input id="cYr" class="yr" inputmode="numeric" maxlength="4" placeholder="YYYY" aria-label="Year"><input id="cHr" class="gap" inputmode="numeric" maxlength="2" placeholder="hh" aria-label="Hour"><i>:</i><input id="cMi" inputmode="numeric" maxlength="2" placeholder="mm" aria-label="Minute"><select id="cAp" aria-label="AM or PM"><option>AM</option><option selected>PM</option></select></div><p class="small" id="cErr" role="alert" style="margin:0;color:#fff"></p><div class="row"><button class="mint" type="submit">${btn}</button>${extra}</div></form>`}
+function cForm(title,btn,extra){return `<form class="coffee" id="cForm"><b>${title}</b><label for="cWhere">Where</label><select id="cWhere"><option value="cafe">A public café</option><option value="coworking">A coworking space lobby</option><option value="video">Video call</option></select><span class="lbl" id="cWhenL">When</span><div class="dt" role="group" aria-labelledby="cWhenL"><input id="cMo" inputmode="numeric" maxlength="2" placeholder="MM" aria-label="Month"><i>/</i><input id="cDa" inputmode="numeric" maxlength="2" placeholder="DD" aria-label="Day"><i>/</i><input id="cYr" class="yr" inputmode="numeric" maxlength="4" placeholder="YYYY" aria-label="Year"><input id="cHr" class="gap" inputmode="numeric" maxlength="2" placeholder="hh" aria-label="Hour"><i>:</i><input id="cMi" inputmode="numeric" maxlength="2" placeholder="mm" aria-label="Minute"><select id="cAp" aria-label="AM or PM"><option>AM</option><option selected>PM</option></select></div><div class="pastPop hide" id="cPast" role="alert"></div><p class="small" id="cErr" role="alert" style="margin:0;color:#fff"></p><div class="row"><button class="mint" type="submit">${btn}</button>${extra}</div></form>`}
 function fillWhen(c){if(!c||!c.d)return;const d=new Date(c.d),h=d.getHours(),z=n=>String(n).padStart(2,"0");
   $("cWhere").value=c.place||"cafe";$("cMo").value=z(d.getMonth()+1);$("cDa").value=z(d.getDate());$("cYr").value=d.getFullYear();$("cHr").value=z(h%12||12);$("cMi").value=z(d.getMinutes());$("cAp").value=h<12?"AM":"PM"}
 const fmtWhen=d=>d.toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
@@ -654,10 +676,25 @@ const DT=["cMo","cDa","cYr","cHr","cMi","cAp"];
 function wireWhen(){
   const done={cMo:v=>v.length===2||+v>1,cDa:v=>v.length===2||+v>3,cYr:v=>v.length===4,cHr:v=>v.length===2||+v>1,cMi:v=>v.length===2};
   DT.slice(0,5).forEach((id,i)=>{const el=$(id);if(!el)return;
-    el.oninput=()=>{const v=el.value.replace(/\D/g,"");el.value=v;if(v&&done[id](v)){if(v.length===1)el.value="0"+v;const nx=$(DT[i+1]);nx.focus();if(nx.select)nx.select()}};
+    el.oninput=()=>{const v=el.value.replace(/\D/g,"");el.value=v;if(v&&done[id](v)){if(v.length===1)el.value="0"+v;const nx=$(DT[i+1]);nx.focus();if(nx.select)nx.select()}showPast()};
     el.onkeydown=e=>{if((e.key==="/"||e.key===":"||e.key===" ")&&el.value){e.preventDefault();if(el.value.length===1)el.value="0"+el.value;$(DT[i+1]).focus()}
       else if(e.key==="Backspace"&&!el.value&&i>0){e.preventDefault();const pv=$(DT[i-1]);pv.focus();pv.value=pv.value.slice(0,-1)}};
-    el.onfocus=()=>el.select()})}
+    el.onfocus=()=>el.select()});
+  $("cAp").onchange=showPast;showPast()}
+// Past dates: as soon as the date (or the time, for today) is in the past,
+// a pop-up appears under the boxes. Sending is blocked until it's fixed.
+function whenParts(){const v=id=>$(id).value,n=id=>+$(id).value;
+  const mo=n("cMo"),da=n("cDa"),yr=v("cYr"),hr=n("cHr"),mi=v("cMi");
+  return {mo,da,yr:+yr,dateFull:!!(mo&&da&&yr.length===4&&mo<=12),timeFull:!!(hr&&hr<=12&&mi.length===2&&+mi<=59),hr,mi:+mi}}
+function pastState(){const p=whenParts();if(!p.dateFull)return "";
+  const day=new Date(p.yr,p.mo-1,p.da);if(day.getMonth()!==p.mo-1)return "";
+  const today=new Date();today.setHours(0,0,0,0);
+  if(day<today)return "date";
+  if(p.timeFull){const h=p.hr%12+($("cAp").value==="PM"?12:0);if(new Date(p.yr,p.mo-1,p.da,h,p.mi)<=new Date())return "time"}
+  return ""}
+function showPast(){const st=pastState(),pop=$("cPast");if(!pop)return st;
+  pop.innerHTML=st==="date"?"<b>This date has passed already.</b> Did you mean another date?":st==="time"?"<b>This time has passed already.</b> Did you mean a later time?":"";
+  pop.classList.toggle("hide",!st);pop.closest("form").querySelector(".dt").classList.toggle("bad",!!st);if(st)$("cErr").textContent="";return st}
 function readWhen(){
   const n=id=>+$(id).value,err=t=>{$("cErr").textContent=t;return null};
   const mo=n("cMo"),da=n("cDa"),yr=n("cYr"),hr=n("cHr"),mi=$("cMi").value===""?0:n("cMi");
@@ -665,7 +702,7 @@ function readWhen(){
   if(mo>12||hr>12||mi>59||String(yr).length!==4)return err("That date or time doesn't look right.");
   const h=hr%12+($("cAp").value==="PM"?12:0),d=new Date(yr,mo-1,da,h,mi);
   if(d.getMonth()!==mo-1)return err("That day doesn't exist in that month.");
-  if(d<=new Date())return err("Pick a time in the future.");
+  if(d<=new Date()){showPast();$("cErr").textContent="";return null}
   $("cErr").textContent="";return d}
 function signErr(e){e=String(e||"");
   if(/rate limit/i.test(e))return "We've sent too many sign-in emails this hour. Please try again in a bit.";
@@ -824,11 +861,13 @@ function renderDeck(){
    <div class="top"><span class="small" style="color:#fff">${esc(S.role==="founder"?p.kind:"Startup")}</span><h2>${esc(p.name)}</h2>${S.role==="investor"?`<p>${esc(p.line)}</p>`:""}</div>
    <div class="body">${detail(p,S.role)}</div>
    <div class="acts"><button id="pass" type="button">Pass</button><button id="like" class="solid" type="button"${out?" disabled":""}>Connect</button></div>
+   <p class="small" style="padding:0 28px 18px;margin:-8px 0 0;text-align:right"><button type="button" class="linkbtn" id="repCard" style="color:var(--mute)">Report this profile</button></p>
    ${out?'<p class="small" style="padding:0 28px 24px;margin:-12px 0 0">You\'ve used all 10 likes this week. You can still pass, and your likes reset Monday at midnight Pacific time.</p>':""}
    ${S.last&&S.last.a==="pass"?'<div style="padding:0 28px 24px"><button id="undo" type="button">Undo last pass</button></div>':""}
   </article>`;
   $("pass").onclick=()=>act(p,"pass");
   if(!out)$("like").onclick=()=>act(p,"like");
+  $("repCard").onclick=()=>openReport(p,null);
   bindUndo();
 }
 function bindUndo(){const u=$("undo");if(u)u.onclick=()=>{S.seen[S.role]=S.seen[S.role].filter(x=>x!==S.last.id);S.last=null;save();renderDeck()}}
@@ -892,7 +931,7 @@ function renderMatches(){
   }else{
     coffee=`<div class="coffee"><b>Coffee chat: almost there!</b><span class="small">Keep the conversation going. It unlocks once you've each sent ${NEED} messages of ${MINLEN}+ characters. You: ${Math.min(c.me,NEED)}/${NEED} · ${esc(p.name)}: ${Math.min(c.them,NEED)}/${NEED}</span><div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div>`;
   }
-  $("chat").innerHTML=`<div class="chead"><h2 style="font-size:28px">${esc(p.name)}</h2><button type="button" class="unm" id="unmBtn">Unmatch</button></div>
+  $("chat").innerHTML=`<div class="chead"><h2 style="font-size:28px">${esc(p.name)}</h2><div class="row" style="gap:8px"><button type="button" class="unm" id="repBtn">Report</button><button type="button" class="unm" id="unmBtn">Unmatch</button></div></div>
    <div class="unmbox hide" id="unmBox" role="alertdialog" aria-labelledby="unmQ"><p id="unmQ" style="margin:0"><b>Unmatch ${esc(p.name)}?</b> This ends the conversation for both of you. You won't see each other in Matches again, and it can't be undone.</p><div class="row"><button type="button" class="danger" id="unmYes">Unmatch</button><button type="button" class="danger ghost" id="unmRep">Unmatch and report</button><button type="button" id="unmNo">Keep talking</button></div>
      <form id="repForm" class="hide" novalidate style="display:grid;gap:10px">
        <p style="margin:0;font-weight:600">What happened?</p>
@@ -936,6 +975,7 @@ function renderMatches(){
     m.coffee=null;save();renderMatches();toast("Coffee chat cancelled.")});
   $("chat").querySelectorAll("[data-cx]").forEach(b=>b.dataset.t=b.textContent);
   $("chat").querySelectorAll("[data-cf]").forEach(b=>b.onclick=()=>{b.disabled=true;API.answerCoffee(m.coffee.id,b.dataset.cf).then(async r=>{if(r.error)toast(r.error);await liveCoffee(m);renderMatches()})});
+  $("repBtn").onclick=()=>openReport(p,m);
   $("unmBtn").onclick=()=>{$("unmBox").classList.remove("hide");$("unmNo").focus()};
   $("unmNo").onclick=()=>{$("unmBox").classList.add("hide");$("unmBtn").focus()};
   $("unmYes").onclick=()=>unmatch(m.id);
@@ -949,7 +989,25 @@ function renderMatches(){
     (S.reports=S.reports||[]).push({who:byId(m.id).name,reason:why,details:det,at:new Date().toLocaleString(),status:"open"});
     unmatch(m.id,"You unmatched and sent a report. Thank you, our team will review it.")};
 }
-const REASONS=[["fake_profile","Fake profile"],["false_information","False information"],["harassment","Harassment"],["scam","Scam or asked for money"],["spam","Spam"],["other","Something else"]];
+// Report pop-up. ctx = {p: the profile, m: the match (if from a chat)}.
+let RP=null;
+function openReport(p,m){RP={p,m,why:""};
+  $("rpWho").textContent="Reporting "+p.name+". Pick what fits best.";
+  $("rpWhy").innerHTML=REASONS.map(([v,l])=>`<button type="button" role="radio" aria-checked="false" data-v="${v}">${l}</button>`).join("");
+  $("rpWhy").querySelectorAll("button").forEach(b=>b.onclick=()=>{RP.why=b.dataset.v;$("rpWhy").querySelectorAll("button").forEach(x=>x.setAttribute("aria-checked",x===b));$("rpMsg").textContent=""});
+  $("rpTxt").value="";$("rpMsg").textContent="";$("rpUnm").checked=false;$("rpUnmWrap").classList.toggle("hide",!m);
+  $("repPop").classList.remove("hide");$("rpWhy").querySelector("button").focus()}
+function closeReport(){$("repPop").classList.add("hide");RP=null}
+function sendReport(e){e.preventDefault();if(!RP)return;const {p,m,why}=RP;
+  if(!why){$("rpMsg").textContent="Pick what happened so our team knows what to look for.";return}
+  const det=$("rpTxt").value.trim().slice(0,2000),also=m&&$("rpUnm").checked;
+  const done=()=>{closeReport();
+    if(also)return unmatch(m.id,"Report sent and you've unmatched. Thank you, our team will review it.");
+    if(!m){S.seen[S.role].push(p.id);S.last=null;save();renderDeck();toast("Thanks for telling us. We'll review it, and you won't see this profile again.");return}
+    toast("Thanks for telling us. Our team will review it.")};
+  if(LIVE){const asStartup=S.role==="investor";API.report({userId:asStartup?null:p.id,startupId:asStartup?p.id:null,reason:why,details:det}).then(r=>{if(r.error){$("rpMsg").textContent=r.error;return}done()});return}
+  (S.reports=S.reports||[]).push({who:p.name,reason:why,details:det,at:new Date().toLocaleString(),status:"open"});save();done()}
+const REASONS=[["harassment","Harassment"],["inappropriate_language","Inappropriate language"],["false_information","False information"],["fake_profile","Fake profile"],["scam","Scam or asked for money"],["spam","Spam"],["other","Something else"]];
 function unmatch(id,msg){
   const m=S.matches.find(x=>x.id===id&&x.role===S.role);if(!m)return;
   if(LIVE&&!m._gone){API.unmatch(m.matchId).then(r=>{if(r.error)return toast(r.error);m._gone=true;unmatch(id,msg)});return}
@@ -1211,6 +1269,9 @@ function start(d){
     if(role==="investor"&&!$("acc").checked){$("gateErr").textContent="Investors need to confirm they're accredited before joining.";return}
     S.joined=true;S.role=role;S.acc=role==="investor";if(!S.tosAt)S.tosAt=today();save();showApp()};
   bindSettings();applyDark();
+  $("rpForm").onsubmit=sendReport;$("rpCancel").onclick=closeReport;
+  $("repPop").onclick=e=>{if(e.target.id==="repPop")closeReport()};
+  addEventListener("keydown",e=>{if(e.key==="Escape"&&RP)closeReport()});
   const admHash=()=>{if(!LIVE&&location.hash==="#admin"){S.admin=true;save();history.replaceState(null,"",location.pathname+location.search);applyAdmin();if(S.joined)renderDeck()}};
   admHash();addEventListener("hashchange",admHash);
   applyAdmin();
@@ -1233,7 +1294,7 @@ function start(d){
   addEventListener("click",e=>{if(!$("ctx").contains(e.target))closeMenu()});addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});addEventListener("scroll",closeMenu,true);
   $("reset").onclick=()=>{try{localStorage.removeItem("stinge-demo")}catch(e){}S=null;load({S:fresh()});applyDark();$("app").classList.add("hide");$("gate").classList.remove("hide");$("code").value=""};
   addEventListener("keydown",e=>{
-    if(S.tab!=="discover"||!$("overlay").classList.contains("hide")||!$("pv").classList.contains("hide")||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+    if(RP||S.tab!=="discover"||!$("overlay").classList.contains("hide")||!$("pv").classList.contains("hide")||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
     if(e.key==="ArrowLeft")$("pass")?.click();
     if(e.key==="ArrowRight")$("like")?.click();
   });

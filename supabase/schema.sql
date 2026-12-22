@@ -180,7 +180,7 @@ create table public.reports (
   reporter      uuid not null references public.profiles(id) on delete cascade,
   reported_user uuid references public.profiles(id) on delete set null,
   reported_startup uuid references public.startups(id) on delete set null,
-  reason        text not null check (reason in ('fake_profile','false_information','harassment','scam','spam','other')),
+  reason        text not null check (reason in ('fake_profile','false_information','harassment','inappropriate_language','scam','spam','other')),
   details       text check (char_length(details) <= 2000),
   status        text not null default 'open' check (status in ('open','reviewing','closed')),
   created_at    timestamptz not null default now(),
