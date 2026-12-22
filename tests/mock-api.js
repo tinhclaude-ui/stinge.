@@ -62,7 +62,7 @@
     pin: () => ok(null), unpin: () => ok(null),
     coffeeUnlocked: () => ok(true),
     coffee: (mid) => ok(state.coffee.filter((c) => c.match_id === mid)),
-    askCoffee: (mid, place, when) => { const c = { id: "c" + state.n++, match_id: mid, requested_by: ME, place, proposed_at: when.toISOString(), status: "pending" }; state.coffee.push(c); return ok(c); },
+    askCoffee: (mid, place, when) => { if (state.coffee.some((c) => c.match_id === mid && (c.status === "pending" || c.status === "accepted"))) return err('duplicate key value violates unique constraint "one_open_coffee_per_match"'); const c = { id: "c" + state.n++, match_id: mid, requested_by: ME, place, proposed_at: when.toISOString(), status: "pending" }; state.coffee.push(c); return ok(c); },
     answerCoffee: (id, answer) => { const c = state.coffee.find((x) => x.id === id); c.status = answer; return ok(c); },
     myInvites: () => ok(state.invites),
     block: () => ok(null), unblock: () => ok(null),

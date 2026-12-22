@@ -632,6 +632,12 @@ async function liveMatches(){
 }
 async function liveInvites(){const r=await API.myInvites();if(!r.error)S.codes=(r.data||[]).map(x=>({c:x.code,used:!!x.used_by}))}
 async function liveMsgs(m){const r=await API.messages(m.matchId);if(r.error)return toast(r.error);m.msgs=(r.data||[]).map(x=>({k:x.id,me:x.sender===L.uid,t:x.body}))}
+// The coffee chat form, used for a first request and for picking a new time.
+function cForm(title,btn,extra){return `<form class="coffee" id="cForm"><b>${title}</b><label for="cWhere">Where</label><select id="cWhere"><option value="cafe">A public café</option><option value="coworking">A coworking space lobby</option><option value="video">Video call</option></select><span class="lbl" id="cWhenL">When</span><div class="dt" role="group" aria-labelledby="cWhenL"><input id="cMo" inputmode="numeric" maxlength="2" placeholder="MM" aria-label="Month"><i>/</i><input id="cDa" inputmode="numeric" maxlength="2" placeholder="DD" aria-label="Day"><i>/</i><input id="cYr" class="yr" inputmode="numeric" maxlength="4" placeholder="YYYY" aria-label="Year"><input id="cHr" class="gap" inputmode="numeric" maxlength="2" placeholder="hh" aria-label="Hour"><i>:</i><input id="cMi" inputmode="numeric" maxlength="2" placeholder="mm" aria-label="Minute"><select id="cAp" aria-label="AM or PM"><option>AM</option><option selected>PM</option></select></div><p class="small" id="cErr" role="alert" style="margin:0;color:#fff"></p><div class="row"><button class="mint" type="submit">${btn}</button>${extra}</div></form>`}
+function fillWhen(c){if(!c||!c.d)return;const d=new Date(c.d),h=d.getHours(),z=n=>String(n).padStart(2,"0");
+  $("cWhere").value=c.place||"cafe";$("cMo").value=z(d.getMonth()+1);$("cDa").value=z(d.getDate());$("cYr").value=d.getFullYear();$("cHr").value=z(h%12||12);$("cMi").value=z(d.getMinutes());$("cAp").value=h<12?"AM":"PM"}
+const fmtWhen=d=>d.toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+let RESCH=null; // id of the match whose coffee chat is being moved
 // Coffee chat date: separate boxes that jump to the next one once a part is filled in.
 const DT=["cMo","cDa","cYr","cHr","cMi","cAp"];
 function wireWhen(){
@@ -653,7 +659,7 @@ function readWhen(){
 // Demo only: the sample profile says yes a few seconds after you ask.
 function demoAccept(m){const c=m.coffee;setTimeout(()=>{if(m.coffee!==c||c.ok)return;c.ok=true;save();
   if(!$("matches").classList.contains("hide"))renderMatches();toast(byId(m.id).name+" accepted your coffee chat! ☕")},4000)}
-async function liveCoffee(m){const r=await API.coffee(m.matchId);if(r.error)return;const c=(r.data||[]).find(x=>x.status==="pending"||x.status==="accepted");m.coffee=c?{id:c.id,status:c.status,mine:c.requested_by===L.uid,where:{cafe:"A public café",coworking:"A coworking space lobby",video:"Video call"}[c.place],when:new Date(c.proposed_at).toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}:null}
+async function liveCoffee(m){const r=await API.coffee(m.matchId);if(r.error)return;const c=(r.data||[]).find(x=>x.status==="pending"||x.status==="accepted");m.coffee=c?{id:c.id,status:c.status,place:c.place,d:c.proposed_at,mine:c.requested_by===L.uid,where:{cafe:"A public café",coworking:"A coworking space lobby",video:"Video call"}[c.place],when:new Date(c.proposed_at).toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}:null}
 async function liveOpenChat(m){
   await Promise.all([liveMsgs(m),liveCoffee(m)]);
   if(!L.subs[m.matchId])L.subs[m.matchId]=API.listen(m.matchId,row=>{if(!m.msgs.find(x=>x.k===row.id)){m.msgs.push({k:row.id,me:row.sender===L.uid,t:row.body});liveCoffee(m).then(()=>{if(!$("matches").classList.contains("hide")&&S.open===m.id)renderMatches()})}});
@@ -813,23 +819,27 @@ function renderMatches(){
   }
   if(!mine.find(m=>m.id===S.open))S.open=mine[0].id;
   $("mlist").innerHTML=mine.map(m=>{const p=byId(m.id);return `<button type="button" data-id="${p.id}" aria-current="${p.id===S.open}"><span class="av">${esc(initials(p.name))}</span><span><b>${esc(p.name)}</b><br><span class="small">${m.pinned?'<span class="pin">Pinned</span> ':""}${m.coffee?"Coffee chat set":m.msgs.length?m.msgs.length+" messages":"New match"}</span></span></button>`}).join("");
-  $("mlist").querySelectorAll("button").forEach(b=>{b.onclick=()=>{S.open=b.dataset.id;save();renderMatches()};b.oncontextmenu=e=>{e.preventDefault();openMenu(b.dataset.id,e)};let hold;b.ontouchstart=e=>{const t=e.touches[0];b._held=false;hold=setTimeout(()=>{b._held=true;openMenu(b.dataset.id,{clientX:t.clientX,clientY:t.clientY})},550)};b.ontouchmove=()=>clearTimeout(hold);b.ontouchend=e=>{clearTimeout(hold);if(b._held){e.preventDefault();b._held=false}}});
+  $("mlist").querySelectorAll("button").forEach(b=>{b.onclick=()=>{RESCH=null;S.open=b.dataset.id;save();renderMatches()};b.oncontextmenu=e=>{e.preventDefault();openMenu(b.dataset.id,e)};let hold;b.ontouchstart=e=>{const t=e.touches[0];b._held=false;hold=setTimeout(()=>{b._held=true;openMenu(b.dataset.id,{clientX:t.clientX,clientY:t.clientY})},550)};b.ontouchmove=()=>clearTimeout(hold);b.ontouchend=e=>{clearTimeout(hold);if(b._held){e.preventDefault();b._held=false}}});
   const m=mine.find(x=>x.id===S.open),p=byId(m.id),c=counts(m);
   const keep=$("sText")&&$("chat").dataset.for===m.id?$("sText").value:"";
   if(LIVE&&!m.loaded){m.loaded=true;liveOpenChat(m)}
   const pct=Math.round((Math.min(c.me,NEED)+Math.min(c.them,NEED))/(NEED*2)*100);
   const unlocked=c.me>=NEED&&c.them>=NEED;
   let coffee;
-  if(LIVE&&m.coffee){const cw=m.coffee;
-    coffee=cw.status==="accepted"?`<div class="coffee ok"><b>Coffee chat set!</b><span>${esc(cw.where)} · ${esc(cw.when)}</span><span class="small" style="color:#fff">Meet somewhere public, tell a friend where you're going, and never send money or documents.</span><button type="button" data-cf="cancelled" style="justify-self:start;border-color:#fff;background:transparent;color:#fff">Cancel coffee chat</button></div>`
-     :cw.mine?`<div class="coffee ok"><b>Coffee chat requested!</b><span>${esc(cw.where)} · ${esc(cw.when)}</span><span class="small" style="color:#fff">Now we wait for ${esc(p.name)} to say yes.</span><button type="button" data-cf="cancelled" style="justify-self:start;border-color:#fff;background:transparent;color:#fff">Cancel request</button></div>`
-     :`<div class="coffee"><b>${esc(p.name)} wants to meet!</b><span>${esc(cw.where)} · ${esc(cw.when)}</span><div class="row"><button type="button" class="mint" data-cf="accepted">Accept</button><button type="button" data-cf="declined">Decline</button></div></div>`;
+  const BTN='style="border-color:#fff;background:transparent;color:#fff"';
+  const tools=(cancelTxt)=>`<div class="row"><button type="button" data-rs ${BTN}>Reschedule</button><button type="button" data-cx ${BTN}>${cancelTxt}</button></div>`;
+  if(RESCH===m.id&&m.coffee){
+    coffee=cForm(LIVE&&!m.coffee.mine&&m.coffee.status==="pending"?"Suggest another time":"Pick a new time","Send new time",`<button type="button" id="rsKeep">Keep ${LIVE&&!m.coffee.mine&&m.coffee.status==="pending"?"their":"the current"} plan</button>`);
+  }else if(LIVE&&m.coffee){const cw=m.coffee;
+    coffee=cw.status==="accepted"?`<div class="coffee ok"><b>Coffee chat set!</b><span>${esc(cw.where)} · ${esc(cw.when)}</span><span class="small" style="color:#fff">Meet somewhere public, tell a friend where you're going, and never send money or documents.</span>${tools("Cancel coffee chat")}</div>`
+     :cw.mine?`<div class="coffee ok"><b>Coffee chat requested!</b><span>${esc(cw.where)} · ${esc(cw.when)}</span><span class="small" style="color:#fff">Now we wait for ${esc(p.name)} to say yes.</span>${tools("Cancel request")}</div>`
+     :`<div class="coffee"><b>${esc(p.name)} wants to meet!</b><span>${esc(cw.where)} · ${esc(cw.when)}</span><div class="row"><button type="button" class="mint" data-cf="accepted">Accept</button><button type="button" data-rs>Suggest another time</button><button type="button" data-cf="declined">Decline</button></div></div>`;
   }else if(m.coffee&&m.coffee.ok){
-    coffee=`<div class="coffee ok"><b>${esc(p.name)} said yes! Coffee chat set ☕</b><span>${esc(m.coffee.where)} · ${esc(m.coffee.when)}</span><span class="small" style="color:#fff">Meet somewhere public, tell a friend where you're going, and never send money or documents. (In the demo, nothing is actually sent.)</span><button type="button" id="cancelC" style="justify-self:start;border-color:#fff;background:transparent;color:#fff">Cancel coffee chat</button></div>`;
+    coffee=`<div class="coffee ok"><b>${esc(p.name)} said yes! Coffee chat set ☕</b><span>${esc(m.coffee.where)} · ${esc(m.coffee.when)}</span><span class="small" style="color:#fff">Meet somewhere public, tell a friend where you're going, and never send money or documents. (In the demo, nothing is actually sent.)</span>${tools("Cancel coffee chat")}</div>`;
   }else if(m.coffee){
-    coffee=`<div class="coffee ok"><b>Coffee chat requested!</b><span>${esc(m.coffee.where)} · ${esc(m.coffee.when)}</span><span class="small" style="color:#fff">Now we wait for ${esc(p.name)} to say yes. When you meet, pick a public place, tell a friend where you're going, and never send money or documents. (In the demo, nothing is actually sent.)</span><button type="button" id="cancelC" style="justify-self:start;border-color:#fff;background:transparent;color:#fff">Cancel request</button></div>`;
+    coffee=`<div class="coffee ok"><b>Coffee chat requested!</b><span>${esc(m.coffee.where)} · ${esc(m.coffee.when)}</span><span class="small" style="color:#fff">Now we wait for ${esc(p.name)} to say yes. When you meet, pick a public place, tell a friend where you're going, and never send money or documents. (In the demo, nothing is actually sent.)</span>${tools("Cancel request")}</div>`;
   }else if(unlocked){
-    coffee=`<form class="coffee" id="cForm"><b>Coffee chat unlocked!</b><label for="cWhere">Where</label><select id="cWhere"><option value="cafe">A public café</option><option value="coworking">A coworking space lobby</option><option value="video">Video call</option></select><span class="lbl" id="cWhenL">When</span><div class="dt" role="group" aria-labelledby="cWhenL"><input id="cMo" inputmode="numeric" maxlength="2" placeholder="MM" aria-label="Month"><i>/</i><input id="cDa" inputmode="numeric" maxlength="2" placeholder="DD" aria-label="Day"><i>/</i><input id="cYr" class="yr" inputmode="numeric" maxlength="4" placeholder="YYYY" aria-label="Year"><input id="cHr" class="gap" inputmode="numeric" maxlength="2" placeholder="hh" aria-label="Hour"><i>:</i><input id="cMi" inputmode="numeric" maxlength="2" placeholder="mm" aria-label="Minute"><select id="cAp" aria-label="AM or PM"><option>AM</option><option selected>PM</option></select></div><p class="small" id="cErr" role="alert" style="margin:0;color:#fff"></p><button class="mint" type="submit">Request coffee chat</button></form>`;
+    coffee=cForm("Coffee chat unlocked!","Request coffee chat","");
   }else{
     coffee=`<div class="coffee"><b>Coffee chat: almost there!</b><span class="small">Keep the conversation going. It unlocks once you've each sent ${NEED} messages of ${MINLEN}+ characters. You: ${Math.min(c.me,NEED)}/${NEED} · ${esc(p.name)}: ${Math.min(c.them,NEED)}/${NEED}</span><div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div>`;
   }
@@ -859,11 +869,23 @@ function renderMatches(){
     if(t.length>=MINLEN&&theirs<r.length)m.msgs.push({me:false,t:r[theirs]});
     $("sText").value="";save();renderMatches();renderMeter();$("sText").focus()};
   const cf=$("cForm");
-  if(cf)wireWhen();
+  const moving=RESCH===m.id&&m.coffee;
+  if(cf){wireWhen();if(moving)fillWhen(m.coffee)}
   if(cf)cf.onsubmit=e=>{e.preventDefault();const d=readWhen();if(!d)return;
-    if(LIVE){API.askCoffee(m.matchId,$("cWhere").value,d).then(async r=>{if(r.error)return toast(r.error);await liveCoffee(m);renderMatches()});return}
-    m.coffee={where:$("cWhere").selectedOptions[0].textContent,when:d.toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})};save();renderMatches();demoAccept(m)};
-  const cc=$("cancelC");if(cc)cc.onclick=()=>{m.coffee=null;save();renderMatches()};
+    if(moving&&+d===+new Date(m.coffee.d)&&$("cWhere").value===m.coffee.place){$("cErr").textContent="That's the same time and place. Change something, or keep the current plan.";return}
+    const sub=cf.querySelector("button[type=submit]");sub.disabled=true;
+    if(LIVE){const old=moving?m.coffee:null;
+      (async()=>{if(old){const r0=await API.answerCoffee(old.id,!old.mine&&old.status==="pending"?"declined":"cancelled");if(r0.error){sub.disabled=false;return toast(r0.error)}}
+        const r=await API.askCoffee(m.matchId,$("cWhere").value,d);RESCH=null;await liveCoffee(m);renderMatches();
+        if(r.error)toast(old?"Your old plan was cancelled, but the new time didn't send: "+r.error:r.error);else if(old)toast("New time sent! Now they need to say yes.")})();return}
+    m.coffee={where:$("cWhere").selectedOptions[0].textContent,place:$("cWhere").value,d:d.toISOString(),when:fmtWhen(d)};RESCH=null;save();renderMatches();demoAccept(m);if(moving)toast("New time sent! Now we wait for "+p.name+" to say yes.")};
+  const kp=$("rsKeep");if(kp)kp.onclick=()=>{RESCH=null;renderMatches()};
+  $("chat").querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>{RESCH=m.id;renderMatches();$("cMo").focus()});
+  $("chat").querySelectorAll("[data-cx]").forEach(b=>b.onclick=()=>{
+    if(!b.dataset.armed){b.dataset.armed=1;b.textContent="Tap again to cancel";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=b.dataset.t}},4000);return}
+    if(LIVE){b.disabled=true;API.answerCoffee(m.coffee.id,"cancelled").then(async r=>{if(r.error)toast(r.error);await liveCoffee(m);renderMatches();if(!r.error)toast("Coffee chat cancelled.")});return}
+    m.coffee=null;save();renderMatches();toast("Coffee chat cancelled.")});
+  $("chat").querySelectorAll("[data-cx]").forEach(b=>b.dataset.t=b.textContent);
   $("chat").querySelectorAll("[data-cf]").forEach(b=>b.onclick=()=>{b.disabled=true;API.answerCoffee(m.coffee.id,b.dataset.cf).then(async r=>{if(r.error)toast(r.error);await liveCoffee(m);renderMatches()})});
   $("unmBtn").onclick=()=>{$("unmBox").classList.remove("hide");$("unmNo").focus()};
   $("unmNo").onclick=()=>{$("unmBox").classList.add("hide");$("unmBtn").focus()};
