@@ -71,7 +71,7 @@ with sync_playwright() as p:
         pg.fill("#sText", t); pg.click("#sForm button"); pg.wait_for_timeout(200)
     check("messages appear (mine and theirs)", len(pg.query_selector_all("#msgs .msg")) == 6, len(pg.query_selector_all("#msgs .msg")))
     check("coffee unlocked", pg.is_visible("#cForm"))
-    pg.select_option("#cWhere", "video"); pg.fill("#cWhen", "2027-01-05T10:00"); pg.click("#cForm button"); pg.wait_for_timeout(250)
+    pg.select_option("#cWhere", "video"); pg.click("#cMo"); pg.keyboard.type("1/5/20271030"); pg.click("#cForm button"); pg.wait_for_timeout(250)
     check("coffee request shows as waiting", "Coffee chat requested" in pg.inner_text("#chat"))
     pg.evaluate("window.__mock.coffee[0].requested_by='u-inv1'"); pg.click("[data-t=discover]"); pg.click("[data-t=matches]")
     pg.evaluate("document.querySelector('#mlist button').click()"); pg.wait_for_timeout(100)
