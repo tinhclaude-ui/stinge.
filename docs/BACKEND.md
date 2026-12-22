@@ -10,7 +10,7 @@ The backend is a **Supabase** project: a hosted Postgres database with sign-in b
 | `invites` | Invite codes. Joining uses one up and gives you 3 of your own. |
 | `swipes` | Likes and passes. Founders swipe on investors, investors swipe on startups. **10 likes a week**, enforced by the database and reset at midnight Monday, Pacific time (San Francisco). |
 | `matches` | Created automatically when both sides like each other. Every teammate on the startup sees the match. |
-| `messages`, `match_pins` | Chat and pinned matches. Only people on the match can read or send. |
+| `messages`, `match_pins` | Chat and pinned matches. Only people on the match can read or send. **Unmatch** ends the conversation for both sides for good; the messages are kept hidden so admins can review a report. |
 | `coffee_requests` | Locked until **each side sends 3 messages of 20+ characters**. The other person has to accept. |
 | `blocks`, `reports` | Blocking hides people both ways. Reports are visible to the reporter and admins only. |
 
@@ -18,7 +18,7 @@ Every table has Row Level Security turned on, so the browser can only read or ch
 
 ## Tested
 
-`supabase/tests/run_tests.py` loads the schema into a throwaway local Postgres, then acts as different members and checks 61 rules. It covers invites, the like limit, matching, chat privacy, the coffee unlock, blocking, reports and admin-only tools. All 61 passed on Postgres 16.
+`supabase/tests/run_tests.py` loads the schema into a throwaway local Postgres, then acts as different members and checks 73 rules. It covers invites, the like limit, matching, chat privacy, the coffee unlock, unmatching, blocking, reports and admin-only tools. All 73 passed on Postgres 16.
 
 ```bash
 python3 supabase/tests/run_tests.py -h <host> -p <port> -U postgres

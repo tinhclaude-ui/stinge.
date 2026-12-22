@@ -79,6 +79,9 @@
     listen: (matchId, fn) => db.channel("m-" + matchId)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: "match_id=eq." + matchId }, (p) => fn(p.new))
       .subscribe(),
+    // Ends the conversation for both people, for good. Messages are kept
+    // hidden so admins can still review a safety report.
+    unmatch: (matchId) => wrap(db.rpc("unmatch", { match_id: matchId })),
     pin: async (matchId) => wrap(db.from("match_pins").insert({ user_id: (await me()).id, match_id: matchId })),
     unpin: async (matchId) => wrap(db.from("match_pins").delete().eq("match_id", matchId).eq("user_id", (await me()).id)),
 

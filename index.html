@@ -181,6 +181,12 @@ body:not(.admin) .adm{display:none!important}
 @media(max-width:820px){#matches{grid-template-columns:1fr}}
 </style>
 <style>
+.chead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.unm{min-height:40px;padding:0 16px;font-size:15px;border-color:var(--line);color:var(--mute)}
+.unm:hover{border-color:#c0392b;color:#c0392b}
+.unmbox{border:2px solid #c0392b;border-radius:16px;padding:14px 16px;display:grid;gap:10px;background:light-dark(#fff3f2,#2a1513)}
+button.danger{background:#c0392b;border-color:#c0392b;color:#fff}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;z-index:9;max-width:min(92vw,480px);box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .mprof{border:1.5px solid var(--line);border-radius:16px;padding:12px 16px;display:grid;gap:14px}
 .mprof[open]{padding-bottom:16px}
 .mpb{display:grid;gap:16px;margin-top:12px}
@@ -192,6 +198,7 @@ body:not(.admin) .adm{display:none!important}
 #ctx button:hover{background:var(--tint)}
 </style>
 <div id="ctx" class="hide" role="menu"></div>
+<div id="toast" class="hide" role="status"></div>
 <section id="matches" role="tabpanel" class="hide">
   <div><div class="mlist" id="mlist"></div><p class="small">Tip: right-click a match (or press and hold on a phone) to pin it to the top!</p></div>
   <div class="chat" id="chat"></div>
@@ -676,7 +683,8 @@ function renderMatches(){
   }else{
     coffee=`<div class="coffee"><b>Coffee chat: almost there!</b><span class="small">Keep the conversation going. It unlocks once you've each sent ${NEED} messages of ${MINLEN}+ characters. You: ${Math.min(c.me,NEED)}/${NEED} · ${esc(p.name)}: ${Math.min(c.them,NEED)}/${NEED}</span><div class="prog" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div>`;
   }
-  $("chat").innerHTML=`<h2 style="font-size:28px">${esc(p.name)}</h2>
+  $("chat").innerHTML=`<div class="chead"><h2 style="font-size:28px">${esc(p.name)}</h2><button type="button" class="unm" id="unmBtn">Unmatch</button></div>
+   <div class="unmbox hide" id="unmBox" role="alertdialog" aria-labelledby="unmQ"><p id="unmQ" style="margin:0"><b>Unmatch ${esc(p.name)}?</b> This ends the conversation for both of you. You won't see each other in Matches again, and it can't be undone.</p><div class="row"><button type="button" class="danger" id="unmYes">Unmatch</button><button type="button" id="unmNo">Keep talking</button></div></div>
    <details class="mprof" open><summary>${m.role==="founder"?esc(p.kind)+" profile":"Startup profile"}</summary><div class="mpb">${m.role==="investor"?`<p style="margin:0">${esc(p.line)}</p>`:""}${detail(p,m.role)}</div></details>
    <div class="msgs" id="msgs">${m.msgs.length?m.msgs.map(x=>`<div class="msg${x.me?" me":""}">${esc(x.t)}</div>`).join(""):'<p class="small" style="margin:0">Say hello with a real question! Quick ones like "hey" don\'t count toward unlocking coffee.</p>'}</div>
    <form class="send" id="sForm"><label for="sText" class="hide">Message</label><input id="sText" placeholder="Write a message" autocomplete="off"><button class="solid" type="submit">Send</button></form>
@@ -692,17 +700,29 @@ function renderMatches(){
   const cf=$("cForm");
   if(cf)cf.onsubmit=e=>{e.preventDefault();const w=$("cWhen").value;if(!w)return;const d=new Date(w);m.coffee={where:$("cWhere").value,when:d.toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})};save();renderMatches();renderMatchesList()};
   const cc=$("cancelC");if(cc)cc.onclick=()=>{m.coffee=null;save();renderMatches()};
+  $("unmBtn").onclick=()=>{$("unmBox").classList.remove("hide");$("unmNo").focus()};
+  $("unmNo").onclick=()=>{$("unmBox").classList.add("hide");$("unmBtn").focus()};
+  $("unmYes").onclick=()=>unmatch(m.id);
+}
+function unmatch(id){
+  const m=S.matches.find(x=>x.id===id&&x.role===S.role);if(!m)return;
+  const name=byId(id).name;
+  S.matches=S.matches.filter(x=>x!==m);
+  if(S.open===id)S.open=null;
+  save();renderMeter();renderMatches();closeMenu();
+  const t=$("toast");t.textContent="You unmatched with "+name+". The conversation has ended.";t.classList.remove("hide");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add("hide"),4000);
 }
 function openMenu(id,e){
   const m=S.matches.find(x=>x.id===id&&x.role===S.role);if(!m)return;
   const k=$("ctx");
-  k.innerHTML=`<button type="button" id="cxPin">${m.pinned?"Unpin":"Pin to top"}</button><button type="button" id="cxOpen">Open chat</button>`;
+  k.innerHTML=`<button type="button" id="cxPin">${m.pinned?"Unpin":"Pin to top"}</button><button type="button" id="cxOpen">Open chat</button><button type="button" id="cxUnm" style="color:#c0392b">Unmatch</button>`;
   k.classList.remove("hide");
   const w=k.offsetWidth,h=k.offsetHeight;
   k.style.left=Math.max(8,Math.min(e.clientX,innerWidth-w-8))+"px";
   k.style.top=Math.max(8,Math.min(e.clientY,innerHeight-h-8))+"px";
   $("cxPin").onclick=()=>{m.pinned=!m.pinned;closeMenu();save();renderMatches()};
   $("cxOpen").onclick=()=>{S.open=id;closeMenu();save();renderMatches()};
+  $("cxUnm").onclick=()=>{S.open=id;closeMenu();save();renderMatches();$("unmBox").classList.remove("hide");$("unmNo").focus()};
   $("cxPin").focus();
 }
 function closeMenu(){$("ctx").classList.add("hide")}

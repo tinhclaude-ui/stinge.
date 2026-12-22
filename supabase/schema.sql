@@ -128,6 +128,11 @@ create table public.matches (
   investor_id  uuid not null references public.profiles(id) on delete cascade,
   startup_id   uuid not null references public.startups(id) on delete cascade,
   created_at   timestamptz not null default now(),
+  -- Set when someone unmatches. The match then disappears for both sides
+  -- and can't come back (the unique pair below stops a re-match). The
+  -- messages are kept, hidden, so admins can still review a report.
+  ended_at     timestamptz,
+  ended_by     uuid references public.profiles(id) on delete set null,
   unique (investor_id, startup_id)
 );
 
@@ -207,7 +212,7 @@ create or replace function public.in_match(m uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   select exists (
     select 1 from matches x
-    where x.id = m and (
+    where x.id = m and x.ended_at is null and (
       x.investor_id = auth.uid()
       or exists (select 1 from startup_members sm where sm.startup_id = x.startup_id and sm.user_id = auth.uid())
     )
@@ -413,6 +418,18 @@ begin
   return c;
 end $$;
 
+-- Unmatch: ends the conversation for both sides, for good. Cancels any
+-- open coffee chat and removes pins.
+create or replace function public.unmatch(match_id uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.in_match(match_id) then raise exception 'Match not found.'; end if;
+  update matches set ended_at = now(), ended_by = auth.uid() where id = match_id;
+  update coffee_requests set status = 'cancelled', responded_at = now()
+   where coffee_requests.match_id = unmatch.match_id and status in ('pending','accepted');
+  delete from match_pins where match_pins.match_id = unmatch.match_id;
+end $$;
+
 -- =====================================================================
 -- Discover feeds (respect blocks and skip anyone you already swiped)
 -- =====================================================================
@@ -541,7 +558,7 @@ create policy "swipe as yourself" on public.swipes for insert to authenticated
 
 -- Matches: visible to the people on them. Created only by the trigger.
 grant select on public.matches to authenticated;
-create policy "see own matches" on public.matches for select to authenticated using (public.in_match(id));
+create policy "see own matches" on public.matches for select to authenticated using (public.in_match(id) or public.is_admin());
 
 grant select, insert, delete on public.match_pins to authenticated;
 create policy "own pins" on public.match_pins for all to authenticated
@@ -549,7 +566,7 @@ create policy "own pins" on public.match_pins for all to authenticated
 
 -- Messages: only people on the match can read or send.
 grant select, insert on public.messages to authenticated;
-create policy "read match messages" on public.messages for select to authenticated using (public.in_match(match_id));
+create policy "read match messages" on public.messages for select to authenticated using (public.in_match(match_id) or public.is_admin());
 create policy "send as yourself" on public.messages for insert to authenticated
   with check (sender = auth.uid() and public.in_match(match_id));
 
@@ -578,6 +595,7 @@ grant execute on function
   public.likes_left(),
   public.coffee_unlocked(uuid),
   public.respond_coffee(uuid, text),
+  public.unmatch(uuid),
   public.discover_investors(int),
   public.discover_startups(int),
   public.admin_reset_my_demo(),

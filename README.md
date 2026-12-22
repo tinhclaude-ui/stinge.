@@ -18,6 +18,7 @@ Open `index.html` in any browser. There's no build step and nothing to install.
 - **Settings:** set an imaginary username, email, phone number and password (the password is never saved), turn on dark mode, choose notifications, edit your own profile with a live preview, and read the Terms of Service.
 - **People and startups are separate.** In investor view, tap a team member to open their profile ("Building ___"), then tap the startup name to jump back to the startup's page. Startups show a website link, and opening it first shows a "You're leaving Stinge" warning.
 - **Education and past jobs:** optional fields on people's profiles, shown only when filled in.
+- **Unmatch:** in a chat (or right-click a match), tap Unmatch and confirm. The conversation ends for both people and the match disappears.
 - **Reset profiles** (on Discover, admin only): open the demo with `#admin` at the end of the address to show it; turn it off in Settings. It brings back every founder and investor profile, refills likes and clears matches so you can show the demo again. Your account and settings stay.
 - **Invites:** codes marked as given turn green.
 - **Filters:** pick your filters, then tap **Discover** to apply them. Nothing changes until you do.
