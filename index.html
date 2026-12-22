@@ -67,12 +67,12 @@ body.live .demoOnly{display:none!important}body:not(.live) .liveOnly{display:non
     <label for="code">Invite code</label>
     <input id="code" autocomplete="off" placeholder="DEMO-BOS">
     <p class="small demoOnly" style="margin:0">Just trying it out? Use the code DEMO-BOS.</p>
-    <div class="roles">
+    <div class="roles liveOnly">
       <label><input type="radio" name="role" id="rf" value="founder" checked>I'm a founder</label>
       <label><input type="radio" name="role" id="ri" value="investor">I'm an investor</label>
     </div>
-    <label id="accWrap" class="hide small" style="color:var(--ink)"><input type="checkbox" id="acc" style="width:auto;min-height:0;margin-right:8px">I confirm I am an accredited investor (self-reported, not verified in this demo)</label>
-    <label class="small" style="color:var(--ink)"><input type="checkbox" id="tos" style="width:auto;min-height:0;margin-right:8px">I agree to the <button type="button" class="link" data-terms>Terms of Service</button>, including not falsifying any information.</label>
+    <label id="accWrap" class="hide small liveOnly" style="color:var(--ink)"><input type="checkbox" id="acc" style="width:auto;min-height:0;margin-right:8px">I confirm I am an accredited investor (self-reported, not verified in this demo)</label>
+    <label class="small liveOnly" style="color:var(--ink)"><input type="checkbox" id="tos" style="width:auto;min-height:0;margin-right:8px">I agree to the <button type="button" class="link" data-terms>Terms of Service</button>, including not falsifying any information.</label>
     <p id="gateErr" class="small" style="color:#c0392b;margin:0"></p>
     <button class="solid" type="submit">Let's go!</button>
   </form>
@@ -1020,7 +1020,7 @@ function renderSettings(){
   $("aUser").value=a.user;$("aEmail").value=a.email;$("aPhone").value=a.phone;
   $("pwState").textContent=a.pwAt?"Password last set "+a.pwAt+".":"No password set yet.";
   $("darkT").checked=S.dark;$("nMatch").checked=S.notif.match;$("nMsg").checked=S.notif.msg;$("nCoffee").checked=S.notif.coffee;
-  $("tosState").textContent=S.tosAt?"You agreed to the Terms of Service on "+S.tosAt+".":"You haven't agreed to the Terms of Service yet.";
+  $("tosState").textContent=!LIVE?"The demo doesn't ask you to agree to anything. Real accounts will.":S.tosAt?"You agreed to the Terms of Service on "+S.tosAt+".":"You haven't agreed to the Terms of Service yet.";
   const r=S.role,m=S.me[r];
   $("pfTitle").textContent=r==="founder"?"Edit your startup profile":"Edit your investor profile";
   $("pfNote").textContent="Switch views at the top if you're "+(r==="founder"?"an investor":"a founder")+".";
@@ -1163,9 +1163,8 @@ function start(d){
       $("gateErr").textContent="Joining…";
       API.join(code,role,nm,true,role==="investor").then(r=>{if(r.error){$("gateErr").textContent=r.error;return}$("gateErr").textContent="";liveBoot()});return}
     if(code!=="DEMO-BOS"){$("gateErr").textContent="Hmm, that code didn't work. For the demo, try DEMO-BOS.";return}
-    if(!$("tos").checked){$("gateErr").textContent="One more thing! Please agree to the Terms of Service to join.";return}
-    if(role==="investor"&&!$("acc").checked){$("gateErr").textContent="Investors need to confirm they're accredited before joining.";return}
-    S.joined=true;S.role=role;S.acc=role==="investor";if(!S.tosAt)S.tosAt=today();save();showApp()};
+    // Demo: the code is all you need. Start as a founder; switch views at the top.
+    $("gateErr").textContent="";S.joined=true;S.role="founder";save();showApp()};
   bindSettings();applyDark();
   const admHash=()=>{if(!LIVE&&location.hash==="#admin"){S.admin=true;save();history.replaceState(null,"",location.pathname+location.search);applyAdmin();if(S.joined)renderDeck()}};
   admHash();addEventListener("hashchange",admHash);
