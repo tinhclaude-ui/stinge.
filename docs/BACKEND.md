@@ -8,7 +8,7 @@ The backend is a **Supabase** project: a hosted Postgres database with sign-in b
 | `investor_details` | Investor type, check sizes ($50 to $1M), stages, sectors, what they look for. |
 | `startups`, `startup_members` | Startups and their teams. The owner joins the team automatically. Only founders can own one. |
 | `invites` | Invite codes. Joining uses one up and gives you 3 of your own. |
-| `swipes` | Likes and passes. Founders swipe on investors, investors swipe on startups. **10 likes a week**, enforced by the database and reset on Mondays (New York time). |
+| `swipes` | Likes and passes. Founders swipe on investors, investors swipe on startups. **10 likes a week**, enforced by the database and reset at midnight Monday, Pacific time (San Francisco). |
 | `matches` | Created automatically when both sides like each other. Every teammate on the startup sees the match. |
 | `messages`, `match_pins` | Chat and pinned matches. Only people on the match can read or send. |
 | `coffee_requests` | Locked until **each side sends 3 messages of 20+ characters**. The other person has to accept. |

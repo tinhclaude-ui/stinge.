@@ -106,8 +106,8 @@ create table public.invites (
 
 -- ---------------------------------------------------------------------
 -- Swipes (likes and passes). Founders swipe on investors; investors
--- swipe on startups. week_start is the Monday of the week (New York
--- time), which is what the 10-likes limit counts against.
+-- swipe on startups. week_start is the Monday of the week (Pacific
+-- time, for San Francisco), which is what the 10-likes limit counts against.
 -- ---------------------------------------------------------------------
 create table public.swipes (
   id              bigint generated always as identity primary key,
@@ -115,7 +115,7 @@ create table public.swipes (
   target_investor uuid references public.profiles(id) on delete cascade,
   target_startup  uuid references public.startups(id) on delete cascade,
   action          text not null check (action in ('like','pass')),
-  week_start      date not null default (date_trunc('week', now() at time zone 'America/New_York'))::date,
+  week_start      date not null default (date_trunc('week', now() at time zone 'America/Los_Angeles'))::date,
   created_at      timestamptz not null default now(),
   check ((target_investor is null) <> (target_startup is null))
 );
@@ -230,7 +230,7 @@ create or replace function public.likes_left() returns integer
 language sql stable security definer set search_path = public as $$
   select greatest(0, 10 - (select count(*)::int from swipes
     where from_user = auth.uid() and action = 'like'
-      and week_start = (date_trunc('week', now() at time zone 'America/New_York'))::date))
+      and week_start = (date_trunc('week', now() at time zone 'America/Los_Angeles'))::date))
 $$;
 
 -- =====================================================================
