@@ -10,7 +10,7 @@
 -- unlock) run inside the database, not in the browser.
 -- =====================================================================
 
-create extension if not exists pgcrypto;
+-- gen_random_uuid() is built into Postgres 13+, so no extension is needed.
 
 -- ---------------------------------------------------------------------
 -- Shared lists
@@ -19,15 +19,15 @@ create type public.member_role as enum ('founder', 'investor');
 
 -- Stages, sectors and investor types are checked against these lists.
 create or replace function public.valid_stage(s text) returns boolean
-language sql immutable as $$ select s in ('Pre-seed','Seed','Series A') $$;
+language sql immutable set search_path = public as $$ select s in ('Pre-seed','Seed','Series A') $$;
 
 create or replace function public.valid_sectors(a text[]) returns boolean
-language sql immutable as $$
+language sql immutable set search_path = public as $$
   select coalesce(a <@ array['AI','Biotech','Climate','Consumer','Education','Fintech','Hardware','Health']::text[], true)
 $$;
 
 create or replace function public.valid_stages(a text[]) returns boolean
-language sql immutable as $$
+language sql immutable set search_path = public as $$
   select coalesce(a <@ array['Pre-seed','Seed','Series A']::text[], true)
 $$;
 
@@ -219,10 +219,12 @@ language sql stable security definer set search_path = public as $$
   )
 $$;
 
--- Has either side of a pair blocked the other?
+-- Has either side of a pair blocked the other? Only answers for pairs that
+-- include the caller, so nobody can look up who blocked whom.
 create or replace function public.blocked_between(a uuid, b uuid) returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from blocks where (blocker = a and blocked = b) or (blocker = b and blocked = a))
+  select auth.uid() in (a, b)
+     and exists (select 1 from blocks where (blocker = a and blocked = b) or (blocker = b and blocked = a))
 $$;
 
 -- Is the current user blocked from (or blocking) anyone on this startup's team?
@@ -268,7 +270,7 @@ begin
 
   for i in 1..3 loop
     insert into invites (code, created_by)
-    values ('STG-' || upper(substr(encode(gen_random_bytes(6), 'hex'), 1, 8)), auth.uid());
+    values ('STG-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8)), auth.uid());
   end loop;
 
   return query select * from invites where created_by = auth.uid() order by created_at;
@@ -379,7 +381,7 @@ for each row execute function public.check_message();
 create or replace function public.coffee_unlocked(m uuid) returns boolean
 language sql stable security definer set search_path = public as $$
   with x as (select investor_id, startup_id from matches where id = m)
-  select
+  select public.in_match(m) and
     (select count(*) from messages, x where match_id = m and sender = x.investor_id and char_length(body) >= 20) >= 3
     and
     (select count(*) from messages, x where match_id = m and sender <> x.investor_id and char_length(body) >= 20) >= 3
@@ -483,7 +485,7 @@ begin
   if not public.is_admin() then raise exception 'Admins only.'; end if;
   for i in 1..least(greatest(how_many,1),50) loop
     return query insert into invites (code, created_by)
-      values ('STG-' || upper(substr(encode(gen_random_bytes(6), 'hex'), 1, 8)), null) returning *;
+      values ('STG-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8)), null) returning *;
   end loop;
 end $$;
 
