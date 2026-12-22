@@ -8,7 +8,18 @@ Single HTML file, sample profiles, likes, matches, chat, coffee unlock and invit
 - Match them yourself with a Google Form, and run 10 coffee chats.
 - Measure: How many matches turn into a conversation? How many conversations turn into a coffee chat? Would people pay?
 
-## Phase 2: real MVP (in progress: database, security rules and API done; see BACKEND.md)
+## Phase 2: real MVP (ON HOLD as of Dec 22, 2026)
+
+**Status:** built, tested and loaded on Supabase, then parked. The site runs the DEMO-BOS demo for everyone (`live: false` in `js/config.js`). Nothing was deleted.
+
+**Done:** database, security rules, API, live mode in the page (sign-in, join, Discover, likes, matches, chat, coffee chats with reschedule, unmatch and report, invites, settings, admin tools), 73 database tests and 52 page tests.
+
+**To restart, in order** (details in BACKEND.md, "On/off switch"):
+1. Pick the final name (leaning **Stoffee**; trystoffee.com was free on Dec 22) and check the trademark.
+2. Buy the domain and point the site at it.
+3. Supabase: set Site URL and Redirect URLs to the new address.
+4. Brevo: verify the domain, make a sender on it, generate a new SMTP key and paste it into Supabase.
+5. Flip `live` to `true`, sign in once and test a full match with a second account.
 - Accounts with email login, using a company-domain email for founders.
 - A database for profiles, likes, matches and messages.
 - Real invite codes tied to the person who invited.
