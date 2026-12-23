@@ -53,3 +53,8 @@ Every profile is a fictional sample. The demo starts over every time you refresh
 ## Not legal advice
 
 Pourr is meant only for introductions. Matching founders with investors raises US securities-law questions, covered in RISKS.md. Talk to a securities lawyer before any real launch.
+
+## Sound credits
+
+- `sounds/coffee-chat-accepted.mp3` (built into the page): made with ElevenLabs on the free plan, which requires crediting elevenlabs.io and doesn't allow commercial use. Before Pourr makes money, either regenerate it on a paid ElevenLabs plan or switch back to the built-in synthesized slurp.
+- The match chime is generated in the browser.
