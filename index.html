@@ -190,7 +190,10 @@ body:not(.admin) .adm{display:none!important}
 .msg.me{justify-self:end;background:var(--pop);color:#fff;border-color:var(--pop)}
 .prog{height:10px;border-radius:999px;background:var(--line);overflow:hidden}
 .prog i{display:block;height:100%;background:var(--pop)}
-.send{display:flex;gap:8px}
+.send{display:flex;gap:8px;align-items:center}
+.send input{flex:1 1 auto;min-width:0;height:44px}
+/* iPhone Safari: drop its built-in button styling and center the word itself */
+.send button{-webkit-appearance:none;appearance:none;flex:0 0 auto;height:44px;min-height:44px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;line-height:1;text-align:center;font-weight:600}
 .coffee{border:2px solid var(--pop);border-radius:18px;padding:16px;display:grid;gap:10px}
 .coffee.ok{background:var(--pop);color:#fff;border-color:var(--pop)}
 .coffee.yes{background:linear-gradient(135deg,#6b3f22,#8a552b 60%,#9a5f2e);border-color:#8a552d;box-shadow:0 10px 30px rgba(140,85,45,.28)}
