@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#0b1a1c;--mute:#4f6567;--line:#cdecee;--pop:#047f86;--pop2:#14c2c2;--tint:#ddf6f6;--tintink:#03595e;--card:#fff}
+:root{color-scheme:light;--bg:#fff;--ink:#0b1a1c;--mute:#4f6567;--line:#cdecee;--pop:#047f86;--popt:#047f86;--pop2:#14c2c2;--tint:#ddf6f6;--tintink:#03595e;--card:#fff}
 :root[data-theme]{color-scheme:light}
-:root.dark{color-scheme:dark;--bg:#0b1517;--ink:#e6f3f3;--mute:#9cb4b6;--line:#21393c;--tint:#0f3437;--tintink:#8fe3e3;--card:#111d20}
+:root.dark{color-scheme:dark;--popt:#3cc0c6;--bg:#0b1517;--ink:#e6f3f3;--mute:#9cb4b6;--line:#21393c;--tint:#0f3437;--tintink:#8fe3e3;--card:#111d20}
 :root.dark .meter.g{background:#123a26;color:#9ff0c0}:root.dark .meter.y{background:#3b3210;color:#ffe08a}:root.dark .meter.r{background:#3e1616;color:#ffb1ab}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -37,7 +37,7 @@ body.live .demoOnly{display:none!important}body:not(.live) .liveOnly{display:non
 
 <style>
 #gate{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-#gate .l{background:linear-gradient(140deg,var(--pop) 30%,var(--pop2));color:#fff;padding:48px max(16px,5vw);display:flex;flex-direction:column;justify-content:center;gap:18px}
+#gate .l{background:linear-gradient(140deg,var(--pop) 30%,#088f96);color:#fff;padding:48px max(16px,5vw);display:flex;flex-direction:column;justify-content:center;gap:18px}
 #gate .l h1{font-size:clamp(40px,7vw,72px)}
 #gate .r{padding:48px max(16px,5vw);display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:560px}
 #gate .roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -82,7 +82,7 @@ body.live .demoOnly{display:none!important}body:not(.live) .liveOnly{display:non
 #app header{border-bottom:1px solid var(--line)}
 #app header .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:18px}
 #app .brandwrap{margin-right:auto;display:grid;gap:4px}
-#app .brand{font-size:clamp(30px,4vw,38px);font-weight:700;color:var(--pop)}
+#app .brand{font-size:clamp(30px,4vw,38px);font-weight:700;color:var(--popt)}
 #app .tag{font-size:14px;color:var(--mute);line-height:1.2}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tabs button{border-color:var(--line);min-height:50px;padding:0 22px;font-size:17px}
@@ -115,19 +115,19 @@ main{padding-block:28px 48px}#app main.wrap{padding-top:28px}
 <style>
 #discover{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px}
 .profile{background:var(--card);border:1.5px solid var(--line);border-radius:24px;overflow:hidden}
-.profile .top{background:linear-gradient(140deg,var(--pop) 35%,var(--pop2));color:#fff;padding:28px}
+.profile .top{background:linear-gradient(140deg,var(--pop) 35%,#088f96);color:#fff;padding:28px}
 .profile .top h2{font-size:clamp(32px,5vw,48px)}
 .profile .top p{font-size:18px;margin:10px 0 0}
 .profile .body{padding:24px 28px;display:grid;gap:18px}
 .profile h3{font-size:15px;font-family:Inter,sans-serif;font-weight:600;color:var(--mute);margin-bottom:4px}
 .person{all:unset;display:flex;gap:10px;align-items:center;cursor:pointer;border-radius:12px;padding:4px 6px;margin:-4px -6px}
-.person:hover b{color:var(--pop);text-decoration:underline}.person:focus-visible{outline:3px solid #ff9f1c}
-.weblink{color:var(--pop);font-weight:600;word-break:break-all}
-.blink{all:unset;cursor:pointer;color:var(--pop);font-weight:700;text-decoration:underline}.blink:focus-visible{outline:3px solid #ff9f1c}
+.person:hover b{color:var(--popt);text-decoration:underline}.person:focus-visible{outline:3px solid #ff9f1c}
+.weblink{color:var(--popt);font-weight:600;word-break:break-all}
+.blink{all:unset;cursor:pointer;color:var(--popt);font-weight:700;text-decoration:underline}.blink:focus-visible{outline:3px solid #ff9f1c}
 #pv{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:7}
 #pv .tbox{background:var(--bg);color:var(--ink);border-radius:20px;max-width:640px;width:100%;max-height:88vh;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
 #pv .pvb{overflow:auto}
-#pv .ptop{background:linear-gradient(140deg,var(--pop) 35%,var(--pop2));color:#fff;padding:22px 24px;display:flex;gap:16px;align-items:center}
+#pv .ptop{background:linear-gradient(140deg,var(--pop) 35%,#088f96);color:#fff;padding:22px 24px;display:flex;gap:16px;align-items:center}
 #pv .ptop h2{font-size:32px}
 #pv .ptop .blink{color:#fff}
 #pv .pbd{padding:20px 24px;display:grid;gap:16px}
@@ -193,7 +193,7 @@ body:not(.admin) .adm{display:none!important}
 .send{display:flex;gap:8px}
 .coffee{border:2px solid var(--pop);border-radius:18px;padding:16px;display:grid;gap:10px}
 .coffee.ok{background:var(--pop);color:#fff;border-color:var(--pop)}
-.coffee.yes{background:linear-gradient(135deg,#6b3f22,#b9783f 60%,#d9a15e);border-color:#8a552d;box-shadow:0 10px 30px rgba(140,85,45,.28)}
+.coffee.yes{background:linear-gradient(135deg,#6b3f22,#8a552b 60%,#9a5f2e);border-color:#8a552d;box-shadow:0 10px 30px rgba(140,85,45,.28)}
 .coffee.yes.pop{animation:cpop .6s cubic-bezier(.2,1.6,.4,1)}
 @keyframes cpop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
 .pastPop{position:relative;justify-self:start;background:#fff;color:#7a1f12;border:2px solid #e0533d;border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,.15);animation:ppIn .18s ease-out}
@@ -218,7 +218,7 @@ button.danger{background:#c0392b;border-color:#c0392b;color:#fff}button.danger.g
 .mpb{display:grid;gap:16px;margin-top:12px}
 .mprof summary{cursor:pointer;font-weight:600;min-height:28px}
 .mprof h3{font-size:15px;font-family:Inter,sans-serif;font-weight:600;color:var(--mute);margin-bottom:4px}
-.pin{color:var(--pop);font-weight:600}
+.pin{color:var(--popt);font-weight:600}
 #ctx{position:fixed;z-index:6;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:6px;display:grid;box-shadow:0 8px 24px rgba(0,0,0,.14);min-width:170px}
 #ctx button{border:0;border-radius:10px;text-align:left}
 #ctx button:hover{background:var(--tint)}
@@ -238,12 +238,17 @@ button.danger{background:#c0392b;border-color:#c0392b;color:#fff}button.danger.g
 .codes div{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px}
 .codes div.given{background:#dcf5e6;border-color:#2f9e62;color:#0a4f2c}.codes div.given .small{color:#0a6436;font-weight:600}:root.dark .codes div.given{background:#123a26;border-color:#3fbf7f;color:#c9f5dc}:root.dark .codes div.given .small{color:#9ff0c0}
 .codes code{font-size:20px;font-family:"Space Grotesk",sans-serif;font-weight:700;margin-right:auto}
+.abhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.listen{min-height:44px;padding:0 18px;border-color:var(--pop);color:var(--popt);font-weight:600}
+.listen[aria-pressed=true]{background:var(--pop);color:#fff}
+.steps li.reading{background:var(--tint);border-radius:14px;transition:background .2s}
+.steps li{padding-left:6px;padding-right:6px}
 .steps{display:grid;gap:0;padding:0;margin:0;list-style:none;counter-reset:s}
 .steps li{display:grid;grid-template-columns:clamp(44px,5vw,56px) minmax(0,1fr);gap:clamp(14px,2.4vw,24px);align-items:center;padding:clamp(14px,2.2vh,20px) 0;border-bottom:1.5px solid var(--line);font-size:clamp(17px,1.5vw,19px);line-height:1.5}
 .steps li:first-child{border-top:1.5px solid var(--line)}
 .steps li b{display:block;font-family:"Space Grotesk",system-ui,sans-serif;font-size:clamp(21px,2.2vw,26px);line-height:1.15;margin-bottom:4px}
-.steps strong{color:var(--pop);font-weight:700}
-.steps li::before{counter-increment:s;content:counter(s);width:clamp(44px,5vw,56px);height:clamp(44px,5vw,56px);border-radius:50%;background:linear-gradient(140deg,var(--pop) 35%,var(--pop2));color:#fff;display:grid;place-items:center;font-weight:700;font-family:"Space Grotesk",sans-serif;font-size:clamp(20px,2.2vw,26px)}
+.steps strong{color:var(--popt);font-weight:700}
+.steps li::before{counter-increment:s;content:counter(s);width:clamp(44px,5vw,56px);height:clamp(44px,5vw,56px);border-radius:50%;background:linear-gradient(140deg,var(--pop) 35%,#088f96);color:#fff;display:grid;place-items:center;font-weight:700;font-family:"Space Grotesk",sans-serif;font-size:clamp(20px,2.2vw,26px)}
 </style>
 <section id="invites" role="tabpanel" class="hide">
   <h2 style="font-size:36px">Invite people you believe in</h2>
@@ -253,7 +258,8 @@ button.danger{background:#c0392b;border-color:#c0392b;color:#fff}button.danger.g
 </section>
 
 <section id="about" role="tabpanel" class="hide">
-  <h2 style="font-size:36px">How <span style="color:var(--pop)">Pourr</span> works</h2>
+  <div class="abhead"><h2 style="font-size:36px;margin:0">How <span style="color:var(--popt)">Pourr</span> works</h2>
+    <button type="button" id="listenBtn" class="listen hide" aria-pressed="false"><span aria-hidden="true">▶</span> Listen</button></div>
   <ol class="steps">
     <li><div><b>Receive an invite.</b> <strong>Congrats!</strong> Someone on Pourr thinks you're ready to <strong>meet the people building what's next.</strong></div></li>
     <li><div><b>Browse.</b> Meet <strong>one profile at a time, wherever and whenever.</strong> Find founders building what you're interested in or investors that fit your budget!</div></li>
@@ -290,9 +296,9 @@ label.btnlike:has(+#picFile:focus-visible){outline:3px solid #ff9f1c;outline-off
 .chk{display:flex;gap:10px;align-items:center;min-height:44px}
 .chk input{width:22px;min-height:22px;height:22px;accent-color:var(--pop)}
 .msgok{color:#0a7a45;font-size:14px;margin:0}:root.dark .msgok{color:#7fe0a8}:root.dark .msgbad{color:#ff9d94}.msgbad{color:#c0392b;font-size:14px;margin:0}
-button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);text-decoration:underline;border-radius:0;font-size:inherit}
+button.link{border:0;padding:0;min-height:0;background:none;color:var(--popt);text-decoration:underline;border-radius:0;font-size:inherit}
 .prev{border-radius:18px;overflow:hidden;border:1.5px solid var(--line)}
-.prev .top{background:linear-gradient(140deg,var(--pop) 35%,var(--pop2));color:#fff;padding:18px 20px}
+.prev .top{background:linear-gradient(140deg,var(--pop) 35%,#088f96);color:#fff;padding:18px 20px}
 .prev .top h2{font-size:30px}
 .prev .bd{padding:18px 20px;display:grid;gap:14px}
 .prev h3{font-size:15px;font-family:Inter,sans-serif;font-weight:600;color:var(--mute);margin-bottom:4px}
@@ -421,7 +427,7 @@ button.link{border:0;padding:0;min-height:0;background:none;color:var(--pop);tex
 
 <style>
 #overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px;z-index:5}
-#overlay .box{background:linear-gradient(140deg,var(--pop) 35%,var(--pop2));color:#fff;border-radius:24px;padding:32px;max-width:420px;display:grid;gap:14px;text-align:center}
+#overlay .box{background:linear-gradient(140deg,var(--pop) 35%,#088f96);color:#fff;border-radius:24px;padding:32px;max-width:420px;display:grid;gap:14px;text-align:center}
 #overlay h2{font-size:44px}
 #overlay button{border-color:#fff;color:#fff}
 </style>
@@ -1231,7 +1237,28 @@ function bindSettings(){
   addEventListener("keydown",e=>{if(e.key==="Escape")$("terms").classList.add("hide")});
 }
 
+// "Listen" reads How it works aloud with the device's built-in voice
+// (no audio file, works offline). One sentence group per step, and the step
+// being read is highlighted. Hidden on browsers without speech.
+const SPEECH="speechSynthesis" in window&&"SpeechSynthesisUtterance" in window;
+let reading=false;
+function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^en(-|_)?/i.test(v.lang));
+  const pref=["Samantha","Google US English","Microsoft Aria","Microsoft Jenny","Ava","Allison","Karen","Daniel"];
+  for(const n of pref){const v=vs.find(v=>v.name.includes(n));if(v)return v}
+  return vs.find(v=>/en.US/i.test(v.lang))||vs[0]||null}
+function stopReading(){if(!SPEECH)return;reading=false;speechSynthesis.cancel();
+  document.querySelectorAll(".steps li.reading").forEach(li=>li.classList.remove("reading"));
+  const b=$("listenBtn");if(b){b.setAttribute("aria-pressed","false");b.innerHTML='<span aria-hidden="true">▶</span> Listen'}}
+function startReading(){if(!SPEECH)return;speechSynthesis.cancel();reading=true;
+  const b=$("listenBtn");b.setAttribute("aria-pressed","true");b.innerHTML='<span aria-hidden="true">■</span> Stop';
+  const lis=[...document.querySelectorAll("#about .steps li")],voice=pickVoice();
+  const parts=[{t:"How Pourr works.",li:null},...lis.map((li,i)=>({t:"Step "+(i+1)+". "+li.innerText.replace(/\s+/g," ").trim(),li}))];
+  parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p.t.replace(/Pourr/g,"Pour"));if(voice){u.voice=voice;u.lang=voice.lang}else u.lang="en-US";u.rate=1;u.pitch=1;
+    u.onstart=()=>{if(!reading)return;lis.forEach(li=>li.classList.toggle("reading",li===p.li));if(p.li)p.li.scrollIntoView({block:"nearest",behavior:"smooth"})};
+    if(i===parts.length-1)u.onend=u.onerror=()=>{if(reading)stopReading()};
+    speechSynthesis.speak(u)})}
 function setTab(t){
+  if(t!=="about")stopReading();
   S.tab=t;save();
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
   ["discover","matches","invites","about","settings"].forEach(x=>$(x).classList.toggle("hide",x!==t));
@@ -1280,6 +1307,7 @@ function start(d){
     if(role==="investor"&&!$("acc").checked){$("gateErr").textContent="Investors need to confirm they're accredited before joining.";return}
     S.joined=true;S.role=role;S.acc=role==="investor";if(!S.tosAt)S.tosAt=today();save();showApp()};
   bindSettings();applyDark();
+  if(SPEECH){$("listenBtn").classList.remove("hide");$("listenBtn").onclick=()=>reading?stopReading():startReading();speechSynthesis.getVoices();addEventListener("pagehide",stopReading)}
   $("rpForm").onsubmit=sendReport;$("rpCancel").onclick=closeReport;
   $("repPop").onclick=e=>{if(e.target.id==="repPop")closeReport()};
   addEventListener("keydown",e=>{if(e.key==="Escape"&&RP)closeReport()});
