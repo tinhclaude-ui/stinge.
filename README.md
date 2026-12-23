@@ -57,4 +57,5 @@ Pourr is meant only for introductions. Matching founders with investors raises U
 ## Sounds
 
 - `sounds/coffee-chat-accepted.mp3` (built into the page): "Game magical potion drink" from Mixkit, trimmed and leveled. The Mixkit free license allows commercial use with no credit required.
+- `sounds/how-it-works.mp3`: Tinh reading How it works, played by the Listen button. The step highlight follows `CUES` in `index.html` (seconds where each step starts). If the file can't play, the device's built-in voice reads the steps instead.
 - The match chime is generated in the browser.

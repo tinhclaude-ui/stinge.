@@ -1247,11 +1247,26 @@ function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^en(-|_)?/i
   const pref=["Samantha","Google US English","Microsoft Aria","Microsoft Jenny","Ava","Allison","Karen","Daniel"];
   for(const n of pref){const v=vs.find(v=>v.name.includes(n));if(v)return v}
   return vs.find(v=>/en.US/i.test(v.lang))||vs[0]||null}
-function stopReading(){if(!SPEECH)return;reading=false;speechSynthesis.cancel();
+// Tinh's own recording of How it works. CUES = when each step starts (seconds),
+// used to highlight the step being read. If the file can't play, the device voice reads it instead.
+const VOICE_SRC="sounds/how-it-works.mp3",CUES=[1.7,9.0,20.0,31.9,36.5];
+let voiceEl=null,voiceBroken=false;
+function voiceStep(t){let k=-1;CUES.forEach((c,i)=>{if(t>=c)k=i});return k}
+function playVoice(){
+  if(!voiceEl){voiceEl=new Audio(VOICE_SRC);voiceEl.preload="auto";
+    voiceEl.ontimeupdate=()=>{if(!reading)return;const k=voiceStep(voiceEl.currentTime),lis=[...document.querySelectorAll("#about .steps li")];
+      lis.forEach((li,i)=>{const on=i===k;if(on&&!li.classList.contains("reading"))li.scrollIntoView({block:"nearest",behavior:"smooth"});li.classList.toggle("reading",on)})};
+    voiceEl.onended=()=>{if(reading)stopReading()};}
+  voiceEl.currentTime=0;
+  return voiceEl.play().then(()=>true,()=>false)}
+function stopReading(){reading=false;if(voiceEl){voiceEl.pause()}if(SPEECH)speechSynthesis.cancel();
   document.querySelectorAll(".steps li.reading").forEach(li=>li.classList.remove("reading"));
   const b=$("listenBtn");if(b){b.setAttribute("aria-pressed","false");b.innerHTML='<span aria-hidden="true">▶</span> Listen'}}
-function startReading(){if(!SPEECH)return;speechSynthesis.cancel();reading=true;
+function startReading(){reading=true;
   const b=$("listenBtn");b.setAttribute("aria-pressed","true");b.innerHTML='<span aria-hidden="true">■</span> Stop';
+  if(!voiceBroken){playVoice().then(ok=>{if(ok||!reading)return;voiceBroken=true;if(SPEECH)speakSteps();else stopReading()});return}
+  if(SPEECH)speakSteps();else stopReading()}
+function speakSteps(){speechSynthesis.cancel();
   const lis=[...document.querySelectorAll("#about .steps li")],voice=pickVoice();
   const parts=[{t:"How Pourr works.",li:null},...lis.map((li,i)=>({t:"Step "+(i+1)+". "+li.innerText.replace(/\s+/g," ").trim(),li}))];
   parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p.t.replace(/Pourr/g,"Pour"));if(voice){u.voice=voice;u.lang=voice.lang}else u.lang="en-US";u.rate=1;u.pitch=1;
@@ -1308,7 +1323,8 @@ function start(d){
     if(role==="investor"&&!$("acc").checked){$("gateErr").textContent="Investors need to confirm they're accredited before joining.";return}
     S.joined=true;S.role=role;S.acc=role==="investor";if(!S.tosAt)S.tosAt=today();save();showApp()};
   bindSettings();applyDark();
-  if(SPEECH){$("listenBtn").classList.remove("hide");$("listenBtn").onclick=()=>reading?stopReading():startReading();speechSynthesis.getVoices();addEventListener("pagehide",stopReading)}
+  $("listenBtn").classList.remove("hide");$("listenBtn").onclick=()=>reading?stopReading():startReading();addEventListener("pagehide",stopReading);
+  if(SPEECH)speechSynthesis.getVoices();
   $("rpForm").onsubmit=sendReport;$("rpCancel").onclick=closeReport;
   $("repPop").onclick=e=>{if(e.target.id==="repPop")closeReport()};
   addEventListener("keydown",e=>{if(e.key==="Escape"&&RP)closeReport()});
