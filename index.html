@@ -127,9 +127,20 @@ main{padding-block:28px 48px}#app main.wrap{padding-top:28px}
 <div id="app" class="hide">
 <header><div class="wrap">
   <div class="brandwrap"><span class="brand">Pourr</span><span class="tag">Getting dreams started, one pour at a time</span></div>
-  <button type="button" id="meAv" class="pic sm" aria-label="Your profile picture, open settings"></button>
   <span class="meter" id="meter"></span>
-  <select id="roleSel" class="demoOnly" aria-label="Viewing as" style="width:auto">
+  <button type="button" id="meAv" class="pic sm" aria-label="Your profile picture, open settings"></button>
+  <div class="menuwrap">
+    <button type="button" id="moreBtn" class="iconbtn" aria-label="Menu" aria-haspopup="menu" aria-expanded="false" aria-controls="moreMenu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+    </button>
+    <div id="moreMenu" class="menu hide" role="menu" aria-label="Menu">
+      <button type="button" role="menuitem" data-go="settings">Settings</button>
+      <button type="button" role="menuitem" id="mmRole" class="demoOnly">Switch to investor view</button>
+      <button type="button" role="menuitem" id="mmDark">Dark mode</button>
+      <button type="button" role="menuitem" id="mmOut">Sign out</button>
+    </div>
+  </div>
+  <select id="roleSel" class="hide" aria-hidden="true" tabindex="-1">
     <option value="founder">Founder view</option>
     <option value="investor">Investor view</option>
   </select>
@@ -179,7 +190,7 @@ main{padding-block:28px 48px}#app main.wrap{padding-top:28px}
 #discover.nof{grid-template-columns:minmax(0,1fr)}
 #discover.nof .side{order:-1}
 body:not(.admin) .adm{display:none!important}
-#discover.nof #fBox,#discover.nof .side>p,#discover.nof #resetProf{display:none}
+#discover.nof #fBox,#discover.nof .side>p{display:none}
 .flab{margin:4px 0 0;font-weight:600}
 .flab small{font-weight:400;color:var(--mute);font-size:13px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -883,9 +894,10 @@ function fillFilters(){
 
 function renderFToggle(){
   const n=S.f.kind.length+S.f.sector.length+(S.f.num!=="All"?1:0);
-  $("discover").classList.toggle("nof",!!S.fHide);
-  $("fToggle").setAttribute("aria-expanded",!S.fHide);
-  $("fToggle").textContent=S.fHide?"Show filters"+(n?" ("+n+" on)":""):"Hide filters";
+  const hid=S.fHide!==false;
+  $("discover").classList.toggle("nof",hid);
+  $("fToggle").setAttribute("aria-expanded",!hid);
+  $("fToggle").textContent=hid?"Filters"+(n?" ("+n+" on)":""):"Hide filters";
 }
 function renderMeter(){
   const left=LIMIT-S.used[S.role];
@@ -924,7 +936,7 @@ function renderDeck(){
     bindUndo();return;
   }
   $("deck").innerHTML=`<article class="profile">
-   <div class="top"><span class="small" style="color:#fff">${esc(S.role==="founder"?p.kind:"Startup")}</span><h2>${esc(p.name)}</h2>${S.role==="investor"?`<p>${esc(p.line)}</p>`:""}</div>
+   <div class="top"><span class="small kind">${esc(S.role==="founder"?p.kind:"Startup")}</span><h2>${esc(p.name)}</h2>${S.role==="investor"?`<p>${esc(p.line)}</p>`:""}</div>
    <div class="body">${detail(p,S.role)}</div>
    <div class="acts"><button id="pass" type="button">Pass</button><button id="like" class="solid" type="button"${out?" disabled":""}>Connect</button></div>
    <p class="small" style="padding:0 28px 18px;margin:-8px 0 0;text-align:right"><button type="button" class="linkbtn" id="repCard" style="color:var(--mute)">Report this profile</button></p>
@@ -1169,7 +1181,7 @@ function closePV(){pvStack=[];$("pv").classList.add("hide")}
 function renderPrev(){
   const r=S.role,p=meObj(r),other=r==="founder"?"investor":"founder";
   if(r==="founder"){$("ppPrev").innerHTML=personHTML(mePerson()).replace('class="ptop"','class="top row" style="gap:16px;align-items:center"').replace('class="pbd"','class="bd"');
-    $("pfPrev").innerHTML=`<div class="top"><span class="small" style="color:#fff">Startup</span><h2>${esc(p.name)}</h2>${p.line?`<p style="margin:6px 0 0">${esc(p.line)}</p>`:""}</div><div class="bd">${detail(p,"investor")}</div>`;return}
+    $("pfPrev").innerHTML=`<div class="top"><span class="small kind">Startup</span><h2>${esc(p.name)}</h2>${p.line?`<p style="margin:6px 0 0">${esc(p.line)}</p>`:""}</div><div class="bd">${detail(p,"investor")}</div>`;return}
   $("pfPrev").innerHTML=`<div class="top row" style="gap:16px;align-items:center">${picHTML("md",p.name)}<div><span class="small" style="color:#fff">${esc(r==="founder"?"Startup":p.kind)}</span><h2>${esc(p.name)}</h2>${r==="founder"&&p.line?`<p style="margin:6px 0 0">${esc(p.line)}</p>`:""}</div></div><div class="bd">${detail(p,other)}</div>`;
 }
 function renderReports(){
@@ -1380,6 +1392,17 @@ function start(d){
   startScenes();
   $("listenBtn").classList.remove("hide");$("listenBtn").onclick=()=>reading?stopReading():startReading();addEventListener("pagehide",stopReading);
   if(SPEECH)speechSynthesis.getVoices();
+  const mb=$("moreBtn"),mm=$("moreMenu");
+  const closeMore=(focus)=>{mm.classList.add("hide");mb.setAttribute("aria-expanded","false");if(focus)mb.focus()};
+  const syncMenu=()=>{$("mmRole").textContent=S.role==="founder"?"Switch to investor view":"Switch to founder view";$("mmDark").textContent=S.dark?"Dark mode: on":"Dark mode: off"};
+  mb.onclick=e=>{e.stopPropagation();if(!mm.classList.contains("hide"))return closeMore();syncMenu();mm.classList.remove("hide");mb.setAttribute("aria-expanded","true");[...mm.querySelectorAll("button")].find(b=>b.offsetParent).focus()};
+  mm.onkeydown=e=>{const items=[...mm.querySelectorAll("button")].filter(b=>b.offsetParent),i=items.indexOf(document.activeElement);
+    if(e.key==="ArrowDown"){e.preventDefault();items[(i+1)%items.length].focus()}else if(e.key==="ArrowUp"){e.preventDefault();items[(i-1+items.length)%items.length].focus()}else if(e.key==="Escape"){closeMore(true)}};
+  document.addEventListener("click",e=>{if(!mm.classList.contains("hide")&&!e.target.closest(".menuwrap"))closeMore()});
+  mm.querySelector("[data-go=settings]").onclick=()=>{closeMore();setTab("settings")};
+  $("mmRole").onclick=()=>{closeMore();$("roleSel").value=S.role==="founder"?"investor":"founder";$("roleSel").onchange();toast(S.role==="founder"?"Now viewing as a founder.":"Now viewing as an investor.")};
+  $("mmDark").onclick=()=>{$("darkT").checked=!S.dark;$("darkT").onchange();syncMenu();closeMore()};
+  $("mmOut").onclick=()=>{closeMore();$("signOut").click()};
   $("rpForm").onsubmit=sendReport;$("rpCancel").onclick=closeReport;
   $("repPop").onclick=e=>{if(e.target.id==="repPop")closeReport()};
   addEventListener("keydown",e=>{if(e.key==="Escape"&&RP)closeReport()});
@@ -1388,7 +1411,7 @@ function start(d){
   applyAdmin();
   $("admOff").onclick=()=>{S.admin=false;save();applyAdmin();renderDeck()};
   $("roleSel").onchange=()=>{S.role=$("roleSel").value;S.f={kind:[],sector:[],num:"All"};S.fd=null;S.last=null;save();fillFilters();renderMeter();setTab(S.tab)};
-  $("fToggle").onclick=()=>{S.fHide=!S.fHide;save();renderFToggle()};
+  $("fToggle").onclick=()=>{S.fHide=!(S.fHide!==false);save();renderFToggle()};
   $("clearF").onclick=()=>{S.fd={kind:[],sector:[],num:"All"};save();fillFilters()};
   let rArm=0,rT;
   const doReset=b=>{if(!rArm){rArm=1;b.textContent="Tap again to confirm";clearTimeout(rT);rT=setTimeout(()=>{rArm=0;b.textContent=b.id==="resetProf"?"Reset profiles":"Reset profiles for the demo"},4000);return}
@@ -1415,5 +1438,60 @@ function start(d){
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
+<style>
+/* ---- Simpler, more refined look (same colors). Loaded last so it sits on top of the styles above. ---- */
+h1,h2,h3,.brand,.facts b,#foot .logo,#gate .l h1,.steps li::before{font-family:Inter,system-ui,sans-serif!important;letter-spacing:-.02em}
+h2{font-weight:650}
+button,a.btn{border-radius:10px;border-color:var(--line)}
+button:hover:not(:disabled){border-color:var(--mute)}
+input,select,textarea{border-radius:8px}
+.chips button,.chip,.tags span{border-radius:8px}
+header .wrap{padding-block:12px 0;gap:10px}
+#app .brand{font-size:24px;font-weight:700}
+.tag{font-size:12.5px;color:var(--mute)}
+.meter{font-size:13px;padding:0;background:none!important;color:var(--mute)!important;font-weight:500;display:inline-flex;align-items:center;gap:7px}
+.meter::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pop)}
+.meter.g::before{background:#1f9d57}.meter.y::before{background:#d9a400}.meter.r::before{background:#d0342c}
+.pic.sm{width:34px;height:34px;min-height:34px;font-size:13px;padding:0}
+.menuwrap{position:relative}
+.iconbtn{width:40px;height:40px;min-height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;background:none;border-radius:8px;color:var(--ink)}
+.iconbtn svg{fill:currentColor}
+.iconbtn:hover,.iconbtn[aria-expanded=true]{background:var(--tint)}
+.menu{position:absolute;right:0;top:calc(100% + 6px);min-width:220px;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:4px;display:grid;z-index:20}
+.menu.hide{display:none}
+.menu button{border:0;background:none;text-align:left;border-radius:6px;min-height:42px;padding:0 12px;font-size:14.5px}
+.menu button:hover,.menu button:focus-visible{background:var(--tint)}
+.tabs{flex:1 0 100%;gap:2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:2px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:0;background:none;border-radius:0;min-height:44px;padding:0 12px;font-size:15px;color:var(--mute);box-shadow:inset 0 -2px 0 transparent;white-space:nowrap}
+.tabs button:hover:not([aria-selected=true]){color:var(--ink);background:none}
+.tabs button[aria-selected=true]{background:none;color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--pop);border:0}
+.tabs [data-t=settings]{display:none}
+#discover.nof{max-width:760px}
+.profile{border:1px solid var(--line);border-radius:12px;box-shadow:none}
+.profile .top{background:none;color:var(--ink);padding:24px 28px 0}
+.profile .top .kind{color:var(--popt);font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+.profile .top h2{font-size:clamp(26px,3.4vw,34px);margin-top:2px}
+.facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-block:1px solid var(--line)}
+.facts div{border:0;border-left:1px solid var(--line);padding:10px 14px;background:none;border-radius:0}
+.facts div:first-child{border-left:0;padding-left:0}
+.facts b{font-size:16px;font-weight:600}
+.profile h3{text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+fieldset{border:0;padding:0}
+.coffee{border-radius:12px}
+.steps li::before{border-radius:50%!important}
+#foot .wrap{padding-block:36px 20px;gap:20px}
+#foot .logo{font-size:24px}
+#foot ul button,#foot ul a{font-size:14.5px;font-weight:500}
+#foot h4{font-size:12px;margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em}
+#foot .bot{font-size:13px;padding-top:16px}
+.chat{border:1px solid var(--line);border-radius:12px}
+.mlist button{border-radius:10px;border-width:1px}
+.mlist button[aria-current=true]{border-color:var(--pop);background:var(--tint);box-shadow:inset 3px 0 0 var(--pop)}
+:root.dark .mlist button[aria-current=true]{background:rgba(60,192,198,.08)}
+.mprof{border:1px solid var(--line);border-radius:10px}
+.mprof h3{text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+@media (max-width:600px){.facts b{font-size:14.5px}.facts div{padding:8px 10px}}
+</style>
 </body>
 </html>
