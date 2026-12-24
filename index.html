@@ -39,6 +39,30 @@ body.live .demoOnly{display:none!important}body:not(.live) .liveOnly{display:non
 #gate{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 #gate .l{background:linear-gradient(140deg,var(--pop) 30%,#088f96);color:#fff;padding:48px max(16px,5vw);display:flex;flex-direction:column;justify-content:center;gap:18px}
 #gate .l h1{font-size:clamp(40px,7vw,72px)}
+#gate .l{position:relative;overflow:hidden;isolation:isolate;background-size:180% 180%;animation:gpan 18s ease-in-out infinite alternate}
+#gate .l>*:not(.glow){position:relative}
+@keyframes gpan{from{background-position:0% 30%}to{background-position:100% 70%}}
+#gate .glow{position:absolute;border-radius:50%;filter:blur(40px);opacity:.45;z-index:-1;pointer-events:none}
+#gate .g1{width:46vmax;height:46vmax;left:-14vmax;top:-18vmax;background:radial-gradient(circle,#2fd3d3 0,transparent 65%);animation:drift1 16s ease-in-out infinite alternate}
+#gate .g2{width:40vmax;height:40vmax;right:-16vmax;bottom:-18vmax;background:radial-gradient(circle,#c89058 0,transparent 65%);opacity:.32;animation:drift2 20s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(10vmax,8vmax) scale(1.1)}}
+@keyframes drift2{to{transform:translate(-9vmax,-7vmax) scale(1.15)}}
+#gate .cup{width:clamp(64px,9vw,104px);height:auto;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:0;animation:fadeUp .9s .1s ease-out forwards}
+#gate .cup .mug{fill:rgba(255,255,255,.14)}#gate .cup .coffee{stroke:#e8c39a;stroke-width:5}
+#gate .cup .steam{stroke-width:3.2;opacity:0;stroke-dasharray:40;stroke-dashoffset:40;animation:steam 3.2s ease-in-out infinite}
+#gate .cup .s2{animation-delay:1s}#gate .cup .s3{animation-delay:2s}
+@keyframes steam{0%{opacity:0;stroke-dashoffset:40;transform:translateY(6px)}30%{opacity:.85}70%{opacity:.5;stroke-dashoffset:0}100%{opacity:0;stroke-dashoffset:-40;transform:translateY(-10px)}}
+#gate .title{display:flex;margin:0}
+#gate .title span{display:inline-block;opacity:0;transform:translateY(.45em);animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards}
+#gate .title span:nth-child(1){animation-delay:.35s}#gate .title span:nth-child(2){animation-delay:.45s}#gate .title span:nth-child(3){animation-delay:.55s}#gate .title span:nth-child(4){animation-delay:.65s}#gate .title span:nth-child(5){animation-delay:.75s}
+@keyframes rise{to{opacity:1;transform:none}}
+#gate .lead{font-size:19px;max-width:30ch;margin:0;opacity:0;animation:fadeUp .9s 1.1s ease-out forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#gate .scene{position:relative;min-height:1.6em;margin:4px 0 0;font-size:16px;font-style:italic;letter-spacing:.01em;opacity:0;animation:fadeUp .9s 1.7s ease-out forwards}
+#gate .scene span{position:absolute;left:0;top:0;opacity:0;transform:translateY(-4px);transition:opacity .45s,transform .45s;white-space:nowrap}
+#gate .scene span.on{opacity:.92;transform:none;transition:opacity .7s .5s,transform .7s .5s}
+@media (max-width:820px){#gate .l>.cup{position:absolute;right:max(16px,5vw);top:28px;width:58px}#gate .scene{font-size:15px}#gate .scene span{white-space:normal;right:0}#gate .scene{min-height:2.8em}}
+@media (prefers-reduced-motion:reduce){#gate .l,#gate .glow,#gate .cup .steam{animation:none}#gate .cup,#gate .title span,#gate .lead,#gate .scene{animation:none;opacity:1;transform:none}#gate .cup .steam{opacity:.6;stroke-dashoffset:0}#gate .scene span{transition:none}}
 #gate .r{padding:48px max(16px,5vw);display:flex;flex-direction:column;justify-content:center;gap:14px;max-width:560px}
 #gate .roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #gate .roles label{border:1.5px solid var(--line);border-radius:14px;padding:12px;cursor:pointer}
@@ -47,8 +71,16 @@ body.live .demoOnly{display:none!important}body:not(.live) .liveOnly{display:non
 </style>
 <section id="gate">
   <div class="l">
-    <h1>Pourr</h1>
-    <p style="font-size:19px;max-width:30ch;margin:0">Welcome! Pourr is where founders and investors meet for real conversations, and the best ones end over coffee.</p>
+    <div class="glow g1" aria-hidden="true"></div><div class="glow g2" aria-hidden="true"></div>
+    <svg class="cup" viewBox="0 0 120 120" aria-hidden="true">
+      <path class="steam s1" d="M46 40 C40 30 52 24 46 12"/><path class="steam s2" d="M60 40 C54 28 66 22 60 8"/><path class="steam s3" d="M74 40 C68 30 80 24 74 12"/>
+      <path class="mug" d="M28 50 H92 V78 C92 94 80 104 60 104 C40 104 28 94 28 78 Z"/>
+      <path class="handle" d="M92 58 C108 58 108 84 92 84"/>
+      <path class="coffee" d="M32 54 H88"/>
+    </svg>
+    <h1 class="title" aria-label="Pourr"><span>P</span><span>o</span><span>u</span><span>r</span><span>r</span></h1>
+    <p class="lead">Welcome! Pourr is where founders and investors meet for real conversations, and the best ones end over coffee.</p>
+    <p class="scene" aria-hidden="true"><span class="on">A founder in Allston has an idea.</span><span>An angel in Back Bay has a free Tuesday.</span><span>Ten connects a week. Real conversations.</span><span>Then, coffee.</span></p>
   </div>
   <form class="r liveOnly hide" id="signForm" novalidate>
     <h2 style="font-size:28px">Welcome to Pourr!</h2>
@@ -554,7 +586,13 @@ const INVESTORS=[
  {id:"i5",by:"the Pourr team",name:"Marcus Ibe",kind:"Angel",min:1000,max:25000,stages:["Seed"],sectors:["AI","Fintech"],city:"San Francisco",bio:"Two-time founder, one exit. Invests in developer tools and fintech infrastructure.",looks:"Fast-moving teams that ship weekly.",likes:true},
  {id:"i6",by:"Elle Park (Quadline)",name:"Commonwealth Micro VC",kind:"Micro VC",min:50000,max:500000,stages:["Pre-seed","Seed"],sectors:["Education","Health"],city:"Boston",bio:"Micro VC focused on edtech and digital health.",looks:"Clear evidence that users come back weekly.",likes:false},
  {id:"i7",by:"Marcus Ibe",name:"Lena Ostrowski",kind:"Angel",min:250,max:2500,stages:["Pre-seed"],sectors:["Climate","Consumer"],city:"Somerville",bio:"Operator at a climate startup. Likes being an early, hands-on adviser.",looks:"Mission-driven teams with a sharp first market.",likes:true},
- {id:"i8",by:"Jordan Hale (Ledgerly)",name:"Pier 4 Capital",kind:"Seed fund",min:250000,max:1000000,stages:["Seed","Series A"],sectors:["AI","Fintech"],city:"Boston",bio:"Leads seed rounds in B2B software.",looks:"$10K+ in monthly revenue or strong pilots.",likes:false}
+ {id:"i8",by:"Jordan Hale (Ledgerly)",name:"Pier 4 Capital",kind:"Seed fund",min:250000,max:1000000,stages:["Seed","Series A"],sectors:["AI","Fintech"],city:"Boston",bio:"Leads seed rounds in B2B software.",looks:"$10K+ in monthly revenue or strong pilots.",likes:false},
+ {id:"i9",edu:["Northeastern University, BS Mechanical Engineering, 2009"],jobs:["Hardware engineering manager, robotics company"],by:"Harbor Lane Ventures",name:"Theo Marchetti",kind:"Angel",min:1000,max:15000,stages:["Pre-seed","Seed"],sectors:["Hardware","Climate"],city:"Cambridge",bio:"Spent 12 years shipping robots. Now backs hardware founders and helps with manufacturing.",looks:"A prototype you've put in front of real users.",likes:true},
+ {id:"i10",by:"the Pourr team",name:"Mission Bay Angels",kind:"Angel syndicate",min:10000,max:100000,stages:["Pre-seed","Seed"],sectors:["Biotech","Health","AI"],city:"San Francisco",bio:"Syndicate of former biotech and health tech operators in SF.",looks:"Scientific founders with a clear path to a first paying customer.",likes:true},
+ {id:"i11",edu:["Suffolk University, BSBA Finance, 2016"],jobs:["Analyst, community bank","Owner, two coffee shops"],by:"Dana Whitfield",name:"Rosa Delgado",kind:"Angel",min:100,max:2000,stages:["Pre-seed"],sectors:["Consumer","Fintech"],city:"Boston",bio:"Runs two coffee shops in Boston. Backs local consumer businesses she'd use herself.",looks:"Founders who know their neighborhood and their numbers.",likes:true},
+ {id:"i12",by:"Pier 4 Capital",name:"Back Bay Seed Partners",kind:"Seed fund",min:150000,max:750000,stages:["Seed"],sectors:["AI","Education"],city:"Boston",bio:"Seed fund for software teams selling to schools and universities.",looks:"Signed pilots and a plan for who pays.",likes:false},
+ {id:"i13",edu:["Stanford University, MS Computer Science, 2014"],jobs:["Machine learning lead, search company"],by:"Marcus Ibe",name:"Kenji Watanabe",kind:"Angel",min:2500,max:25000,stages:["Pre-seed","Seed"],sectors:["AI","Health"],city:"San Francisco",bio:"Former ML lead. Invests in applied AI and likes reviewing the technical plan with you.",looks:"A real dataset and a reason it's hard to copy.",likes:false},
+ {id:"i14",edu:["Babson College, MBA, 2019"],jobs:["Founder, meal kit company (acquired)"],by:"Lena Ostrowski",name:"Amara Okonjo",kind:"Angel",min:500,max:10000,stages:["Pre-seed"],sectors:["Consumer","Climate","Education"],city:"Somerville",bio:"Built and sold a meal kit company. Happy to talk about growth, pricing and burnout.",looks:"Founders who've already sold something, even by hand.",likes:true}
 ];
 const STARTUPS=[
  {id:"s1",by:"Lena Ostrowski",name:"Tidepool Labs",line:"Water-quality sensors for small municipal systems.",stage:"Pre-seed",raise:150000,sectors:["Climate","Hardware"],city:"Boston",team:[["Ana Lopes","CEO, environmental engineer"],["Ken Tran","CTO, embedded systems"]],traction:"3 pilot towns, prototype v2",likes:true},
@@ -565,7 +603,14 @@ const STARTUPS=[
  {id:"s6",by:"North End Angels",name:"Crumb",line:"Surplus bakery goods sold at closing time through a simple app.",stage:"Pre-seed",raise:40000,sectors:["Consumer"],city:"Boston",team:[["Isa Moreno","CEO"],["Dev Shah","CTO"]],traction:"22 bakeries, 4,000 orders",likes:true},
  {id:"s7",by:"Commonwealth Micro VC",name:"Claimkit",line:"Helps small clinics catch insurance claim errors before they're sent.",stage:"Seed",raise:300000,sectors:["Health","Fintech"],city:"Boston",team:[["Grace Liu","CEO, former billing manager"],["Omar Aziz","CTO"]],traction:"11 clinics paying",likes:false},
  {id:"s9",edu:["MIT, PhD Microbiology, 2021"],jobs:["Research scientist, hospital lab"],by:"Priya Raman",name:"Cellwise Bio",line:"Faster, cheaper tests for antibiotic resistance in hospital labs.",stage:"Pre-seed",raise:500000,sectors:["Biotech","Health"],city:"Cambridge",team:[["Hana Sato","CEO, microbiology PhD"],["Luis Ortega","CSO, former lab director"]],traction:"Prototype test tried in 1 partner lab",likes:true},
- {id:"s8",by:"Marcus Ibe",name:"Tutorloop",line:"Turns a teacher's lesson plan into practice sets for each student.",stage:"Seed",raise:200000,sectors:["Education","AI"],city:"San Francisco",team:[["Ben Ortiz","CEO, former teacher"],["Yara Haddad","ML engineer"]],traction:"60 schools on a free pilot",likes:true}
+ {id:"s8",by:"Marcus Ibe",name:"Tutorloop",line:"Turns a teacher's lesson plan into practice sets for each student.",stage:"Seed",raise:200000,sectors:["Education","AI"],city:"San Francisco",team:[["Ben Ortiz","CEO, former teacher"],["Yara Haddad","ML engineer"]],traction:"60 schools on a free pilot",likes:true},
+ {id:"s10",edu:["Northeastern University, BS Mechanical Engineering, 2024"],jobs:["Co-op, battery startup"],by:"Theo Marchetti",name:"Spoke & Bolt",line:"Swappable e-bike batteries in a locker network for delivery riders.",stage:"Pre-seed",raise:120000,sectors:["Hardware","Climate"],city:"Boston",team:[["Nadia Fraser","CEO, mechanical engineer"],["Will Chung","Hardware lead"]],traction:"4 lockers, 85 riders, 6,000 swaps",likes:true},
+ {id:"s11",by:"Rosa Delgado",name:"Corner Table",line:"Lets small restaurants fill empty tables at off-peak hours with set-price menus.",stage:"Pre-seed",raise:60000,sectors:["Consumer","Fintech"],city:"Boston",team:[["Luca Bianchi","CEO, former line cook"],["Joy Adeyemi","CTO"]],traction:"30 restaurants, $9K in monthly bookings",likes:true},
+ {id:"s12",edu:["Harvard University, PhD Chemical Biology, 2023"],jobs:["Postdoc, protein engineering lab"],by:"Mission Bay Angels",name:"Foldline Therapeutics",line:"Designs heat-stable vaccines that don't need a cold chain.",stage:"Seed",raise:1000000,sectors:["Biotech","Health"],city:"Cambridge",team:[["Ifeoma Nwosu","CEO, chemical biology PhD"],["Daniel Roth","CSO"]],traction:"Stability data on 2 candidates",likes:false},
+ {id:"s13",by:"Kenji Watanabe",name:"Signbridge",line:"Live sign language captions for video calls, built with Deaf advisers.",stage:"Pre-seed",raise:250000,sectors:["AI","Health"],city:"San Francisco",team:[["Maya Lindqvist","CEO, ASL interpreter"],["Arjun Mehta","ML engineer"]],traction:"Beta with 400 users, 2 college disability offices",likes:true},
+ {id:"s14",edu:["Suffolk University, BS Mathematics, expected 2026"],jobs:["Math tutor, Boston public schools"],by:"Amara Okonjo",name:"Proofpal",line:"Step-by-step help for college math homework that shows the why, not just the answer.",stage:"Pre-seed",raise:30000,sectors:["Education","AI"],city:"Boston",team:[["Kai Thompson","CEO, math student"],["Sofia Ruiz","Engineering"]],traction:"2,300 students, 41% come back weekly",likes:true},
+ {id:"s15",by:"Back Bay Seed Partners",name:"Rentwise",line:"Helps renters build credit from on-time rent payments.",stage:"Seed",raise:600000,sectors:["Fintech","Consumer"],city:"Boston",team:[["Andre Baptiste","CEO, former bank analyst"],["Lina Park","CTO"]],traction:"9,000 renters, 3 property managers",likes:false},
+ {id:"s16",by:"Lena Ostrowski",name:"Greenloop Packaging",line:"Reusable takeout containers that restaurants rent instead of buy.",stage:"Pre-seed",raise:90000,sectors:["Climate","Consumer"],city:"Somerville",team:[["Owen Kelly","CEO"],["Priya Nair","Operations"]],traction:"14 restaurants, 22,000 containers returned",likes:true}
 ];
 const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,"");
 const PEOPLE=[];
@@ -772,7 +817,7 @@ async function liveOpenChat(m){
   if(!$("matches").classList.contains("hide")&&S.open===m.id)renderMatches();
 }
 function showGate(step,msg){
-  $("app").classList.add("hide");$("gate").classList.remove("hide");
+  $("app").classList.add("hide");$("gate").classList.remove("hide");startScenes();
   $("signForm").classList.toggle("hide",step!=="sign");$("gateForm").classList.toggle("hide",step!=="join");
   if(msg)$(step==="sign"?"signMsg":"gateErr").textContent=msg;
 }
@@ -1231,7 +1276,7 @@ function bindSettings(){
   $("pv").onclick=e=>{if(e.target.id==="pv")closePV()};
   addEventListener("keydown",e=>{if(e.key==="Escape")closePV()});
   document.addEventListener("click",e=>{const a=e.target.closest("[data-person]");if(a){openPV("p",a.dataset.person);return}const b=e.target.closest("[data-startup]");if(b)openPV("s",b.dataset.startup)});
-  $("signOut").onclick=()=>{if(LIVE){API.signOut().then(()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()});return}S.joined=false;save();$("app").classList.add("hide");$("gate").classList.remove("hide");$("code").value=""};
+  $("signOut").onclick=()=>{if(LIVE){API.signOut().then(()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()});return}S.joined=false;save();$("app").classList.add("hide");$("gate").classList.remove("hide");startScenes();$("code").value=""};
   document.addEventListener("click",e=>{if(e.target.closest("[data-terms]"))openTerms();const i=e.target.closest("[data-info]");if(i)openInfo(i.dataset.info);const g=e.target.closest("[data-go]");if(g){setTab(g.dataset.go);scrollTo({top:0,behavior:"smooth"})}});
   $("iClose").onclick=()=>$("info").classList.add("hide");
   $("info").onclick=e=>{if(e.target.id==="info")$("info").classList.add("hide")};
@@ -1262,6 +1307,12 @@ function playVoice(){
     voiceEl.onended=()=>{if(reading)stopReading()};}
   voiceEl.currentTime=0;
   return voiceEl.play().then(()=>true,()=>false)}
+// Intro "scenes": rotate the captions like movie subtitles while the intro is on screen.
+let sceneT=null;
+function startScenes(){clearInterval(sceneT);if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const ss=[...document.querySelectorAll("#gate .scene span")];let i=0;
+  sceneT=setInterval(()=>{if($("gate").classList.contains("hide")||!$("gate").offsetParent){clearInterval(sceneT);return}
+    ss[i].classList.remove("on");i=(i+1)%ss.length;ss[i].classList.add("on")},3200)}
 function stopReading(){reading=false;if(voiceEl){voiceEl.pause()}if(SPEECH)speechSynthesis.cancel();
   document.querySelectorAll(".steps li.reading").forEach(li=>li.classList.remove("reading"));
   const b=$("listenBtn");if(b){b.setAttribute("aria-pressed","false");b.innerHTML='<span aria-hidden="true">▶</span> Listen'}}
@@ -1326,6 +1377,7 @@ function start(d){
     if(role==="investor"&&!$("acc").checked){$("gateErr").textContent="Investors need to confirm they're accredited before joining.";return}
     S.joined=true;S.role=role;S.acc=role==="investor";if(!S.tosAt)S.tosAt=today();save();showApp()};
   bindSettings();applyDark();
+  startScenes();
   $("listenBtn").classList.remove("hide");$("listenBtn").onclick=()=>reading?stopReading():startReading();addEventListener("pagehide",stopReading);
   if(SPEECH)speechSynthesis.getVoices();
   $("rpForm").onsubmit=sendReport;$("rpCancel").onclick=closeReport;
@@ -1351,7 +1403,7 @@ function start(d){
   document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
   $("ovKeep").onclick=()=>$("overlay").classList.add("hide");
   addEventListener("click",e=>{if(!$("ctx").contains(e.target))closeMenu()});addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});addEventListener("scroll",closeMenu,true);
-  $("reset").onclick=()=>{try{localStorage.removeItem("stinge-demo")}catch(e){}S=null;load({S:fresh()});applyDark();$("app").classList.add("hide");$("gate").classList.remove("hide");$("code").value=""};
+  $("reset").onclick=()=>{try{localStorage.removeItem("stinge-demo")}catch(e){}S=null;load({S:fresh()});applyDark();$("app").classList.add("hide");$("gate").classList.remove("hide");startScenes();$("code").value=""};
   addEventListener("keydown",e=>{
     if(RP||S.tab!=="discover"||!$("overlay").classList.contains("hide")||!$("pv").classList.contains("hide")||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
     if(e.key==="ArrowLeft")$("pass")?.click();
