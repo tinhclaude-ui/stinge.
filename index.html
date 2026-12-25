@@ -956,7 +956,10 @@ function bindSwipe(p,out){
   if(!card||!TOUCH)return;
   card.classList.add("swipe");
   card.insertAdjacentHTML("afterbegin",'<span class="stamp yes" aria-hidden="true">Connect</span><span class="stamp no" aria-hidden="true">Pass</span>');
-  if(!S.swipeHint){card.insertAdjacentHTML("afterbegin",'<p class="swhint">Swipe right to connect, left to pass</p>');}
+  if(!S.swipeHint){card.insertAdjacentHTML("afterbegin",'<p class="swhint">Swipe the card, or tap an arrow</p>');}
+  card.querySelector(".acts").classList.add("arrows");
+  $("pass").innerHTML='<span aria-hidden="true">&larr;</span> Pass';$("pass").setAttribute("aria-label","Pass");
+  $("like").innerHTML='Connect <span aria-hidden="true">&rarr;</span>';$("like").setAttribute("aria-label","Connect");
   const yes=card.querySelector(".stamp.yes"),no=card.querySelector(".stamp.no");
   const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
   let x0=0,y0=0,dx=0,mode=null,id=null;
@@ -1538,6 +1541,14 @@ fieldset{border:0;padding:0}
 .profile .stamp.yes{left:18px;color:var(--popt);border-color:var(--pop)}
 .profile .stamp.no{right:18px;color:var(--mute);border-color:var(--line)}
 .profile .swhint{margin:0;padding:10px 20px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);text-align:center}
+</style>
+<style>
+/* Phone: arrow cues instead of big buttons (still tappable) */
+.acts.arrows{justify-content:space-between;padding:4px 20px 20px}
+.acts.arrows button{flex:0 0 auto;min-height:44px;padding:0 6px;border:0;background:none;box-shadow:none;font-size:16px;font-weight:600;color:var(--mute)}
+.acts.arrows #like{color:var(--popt)}
+.acts.arrows #like:disabled{color:var(--mute);opacity:.5}
+.acts.arrows span{font-size:22px;vertical-align:-2px}
 </style>
 </body>
 </html>
