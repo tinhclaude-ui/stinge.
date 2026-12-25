@@ -946,7 +946,45 @@ function renderDeck(){
   $("pass").onclick=()=>act(p,"pass");
   if(!out)$("like").onclick=()=>act(p,"like");
   $("repCard").onclick=()=>openReport(p,null);
+  bindSwipe(p,out);
   bindUndo();
+}
+/* Phone swipe: right = Connect, left = Pass. Buttons stay for anyone who can't or doesn't want to swipe. */
+const TOUCH=matchMedia("(pointer:coarse)").matches;
+function bindSwipe(p,out){
+  const card=$("deck").querySelector(".profile");
+  if(!card||!TOUCH)return;
+  card.classList.add("swipe");
+  card.insertAdjacentHTML("afterbegin",'<span class="stamp yes" aria-hidden="true">Connect</span><span class="stamp no" aria-hidden="true">Pass</span>');
+  if(!S.swipeHint){card.insertAdjacentHTML("afterbegin",'<p class="swhint">Swipe right to connect, left to pass</p>');}
+  const yes=card.querySelector(".stamp.yes"),no=card.querySelector(".stamp.no");
+  const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let x0=0,y0=0,dx=0,mode=null,id=null;
+  const set=(x,anim)=>{card.style.transition=anim?"transform .25s ease":"none";card.style.transform=x?`translateX(${x}px) rotate(${calm?0:x/22}deg)`:"";
+    const k=Math.min(Math.abs(x)/90,1);yes.style.opacity=x>0?k:0;no.style.opacity=x<0?k:0};
+  card.addEventListener("pointerdown",e=>{
+    if(e.pointerType==="mouse"||e.target.closest("button,a,input,select,textarea"))return;
+    id=e.pointerId;x0=e.clientX;y0=e.clientY;dx=0;mode=null});
+  card.addEventListener("pointermove",e=>{
+    if(e.pointerId!==id)return;
+    const mx=e.clientX-x0,my=e.clientY-y0;
+    if(!mode){if(Math.hypot(mx,my)<10)return;mode=Math.abs(mx)>Math.abs(my)*1.3?"h":"v";if(mode==="h"){try{card.setPointerCapture(id)}catch(_){}const h=card.querySelector(".swhint");if(h)h.style.visibility="hidden"}}
+    if(mode!=="h")return;
+    dx=mx;set(dx)});
+  const end=e=>{
+    if(e.pointerId!==id)return;id=null;
+    if(mode!=="h"){mode=null;return}mode=null;
+    const far=Math.abs(dx)>Math.min(110,card.offsetWidth*.28);
+    if(!far){set(0,true);return}
+    const a=dx>0?"like":"pass";
+    if(a==="like"&&out){set(0,true);toast("You've used all 10 likes this week. You can still pass.");return}
+    if(!S.swipeHint){S.swipeHint=1;save()}
+    if(calm){act(p,a);return}
+    card.style.transition="transform .22s ease-in, opacity .22s";
+    card.style.transform=`translateX(${(dx>0?1:-1)*innerWidth}px) rotate(${dx>0?18:-18}deg)`;card.style.opacity="0";
+    setTimeout(()=>act(p,a),200)};
+  card.addEventListener("pointerup",end);
+  card.addEventListener("pointercancel",e=>{if(e.pointerId===id){id=null;mode=null;set(0,true)}});
 }
 function bindUndo(){const u=$("undo");if(u)u.onclick=()=>{S.seen[S.role]=S.seen[S.role].filter(x=>x!==S.last.id);S.last=null;save();renderDeck()}}
 
@@ -1492,6 +1530,14 @@ fieldset{border:0;padding:0}
 .mprof{border:1px solid var(--line);border-radius:10px}
 .mprof h3{text-transform:uppercase;letter-spacing:.06em;font-size:12px}
 @media (max-width:600px){.facts b{font-size:14.5px}.facts div{padding:8px 10px}}
+</style>
+<style>
+/* Swipe on phones */
+.profile.swipe{position:relative;touch-action:pan-y;will-change:transform}
+.profile .stamp{position:absolute;top:18px;z-index:2;padding:4px 12px;border:2px solid;border-radius:8px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:14px;opacity:0;pointer-events:none;background:var(--card,#fff)}
+.profile .stamp.yes{left:18px;color:var(--popt);border-color:var(--pop)}
+.profile .stamp.no{right:18px;color:var(--mute);border-color:var(--line)}
+.profile .swhint{margin:0;padding:10px 20px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);text-align:center}
 </style>
 </body>
 </html>
